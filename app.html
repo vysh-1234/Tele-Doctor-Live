@@ -1,0 +1,1694 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tele Doctor Live - Dashboard</title>
+    <link rel="stylesheet" href="styles.css">
+
+    <!-- PWA Meta Tags -->
+    <meta name="description"
+        content="Complete telemedicine platform with video consultations, appointment booking, and secure payments">
+    <meta name="theme-color" content="#4f46e5">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
+    <meta name="apple-mobile-web-app-title" content="TeleDoctor">
+    <meta name="msapplication-TileColor" content="#667eea">
+    <meta name="msapplication-TileImage" content="/icons/icon-144x144.png">
+
+    <!-- PWA Manifest -->
+    <link rel="manifest" href="manifest.json">
+
+    <!-- PWA Icons -->
+    <link rel="apple-touch-icon" href="icons/icon-152x152.png">
+    <link rel="icon" type="image/png" sizes="32x32" href="icons/icon-32x32.png">
+    <link rel="icon" type="image/png" sizes="16x16" href="icons/icon-16x16.png">
+
+
+    <style>
+        /* App-specific styles */
+        .app-container {
+            background: #f8fafc;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .app-header {
+            background: white;
+            padding: 20px;
+            border-radius: 12px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            margin-bottom: 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .welcome-section {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .user-avatar {
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #4f46e5, #7c3aed);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 24px;
+            font-weight: bold;
+        }
+
+        .main-content {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 20px;
+        }
+
+        @media (min-width: 768px) {
+            .main-content {
+                grid-template-columns: 2fr 1fr;
+            }
+        }
+
+        .dashboard-card {
+            background: white;
+            padding: 24px;
+            border-radius: 12px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+
+        .card-title {
+            font-size: 1.25rem;
+            font-weight: 700;
+            color: var(--text-color);
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .card-title i {
+            color: var(--primary-color);
+        }
+
+        .quick-actions {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .action-btn {
+            background: #f8fafc;
+            border: 2px solid #e5e7eb;
+            padding: 15px;
+            border-radius: 8px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .action-btn:hover {
+            border-color: var(--primary-color);
+            background: #f0f4ff;
+            transform: translateY(-2px);
+        }
+
+        .action-icon {
+            font-size: 24px;
+        }
+
+        .action-label {
+            font-size: 0.9rem;
+            font-weight: 600;
+            color: var(--text-color);
+        }
+
+        .status-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+        }
+
+        .status-item {
+            background: #f8fafc;
+            padding: 15px;
+            border-radius: 8px;
+            text-align: center;
+        }
+
+        .status-value {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--primary-color);
+            margin-bottom: 5px;
+        }
+
+        .status-label {
+            font-size: 0.8rem;
+            color: var(--light-text);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .logout-btn {
+            background: #ef4444;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: background 0.3s ease;
+        }
+
+        .logout-btn:hover {
+            background: #dc2626;
+        }
+
+        .feature-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        .feature-card {
+            background: #f8fafc;
+            padding: 20px;
+            border-radius: 8px;
+            border-left: 4px solid var(--primary-color);
+            transition: all 0.3s ease;
+        }
+
+        .feature-card:hover {
+            background: #f0f4ff;
+            transform: translateX(5px);
+        }
+
+        .feature-title {
+            font-weight: 700;
+            color: var(--text-color);
+            margin-bottom: 8px;
+        }
+
+        .feature-desc {
+            font-size: 0.9rem;
+            color: var(--light-text);
+        }
+
+        .temp-display {
+            font-size: 2rem;
+            font-weight: 700;
+            color: var(--primary-color);
+            margin-bottom: 5px;
+        }
+
+        .temp-unit {
+            font-size: 1rem;
+            color: var(--light-text);
+        }
+
+        /* Chat System Styles */
+        .chat-container {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            z-index: 1000;
+            width: 350px;
+            background: white;
+            border-radius: 16px;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
+            display: none;
+            flex-direction: column;
+            max-height: 500px;
+            border: 1px solid #e5e7eb;
+        }
+
+        .chat-container.active {
+            display: flex;
+        }
+
+        .chat-header {
+            background: linear-gradient(135deg, #4f46e5, #7c3aed);
+            color: white;
+            padding: 15px;
+            border-radius: 16px 16px 0 0;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .chat-title {
+            font-weight: 700;
+            font-size: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .chat-minimize {
+            background: none;
+            border: none;
+            color: white;
+            cursor: pointer;
+            font-size: 1.2rem;
+        }
+
+        .chat-messages {
+            flex: 1;
+            overflow-y: auto;
+            padding: 15px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            max-height: 350px;
+        }
+
+        .message {
+            padding: 10px 15px;
+            border-radius: 12px;
+            max-width: 80%;
+            font-size: 0.9rem;
+            line-height: 1.4;
+        }
+
+        .message.user {
+            background: #f3f4f6;
+            color: #333;
+            align-self: flex-end;
+            border-bottom-right-radius: 4px;
+        }
+
+        .message.bot {
+            background: linear-gradient(135deg, #4f46e5, #7c3aed);
+            color: white;
+            align-self: flex-start;
+            border-bottom-left-radius: 4px;
+        }
+
+        .chat-input-container {
+            padding: 15px;
+            border-top: 1px solid #e5e7eb;
+            display: flex;
+            gap: 10px;
+        }
+
+        .chat-input {
+            flex: 1;
+            padding: 10px 15px;
+            border: 1px solid #e5e7eb;
+            border-radius: 20px;
+            outline: none;
+            font-size: 0.9rem;
+        }
+
+        .chat-send-btn {
+            background: linear-gradient(135deg, #4f46e5, #7c3aed);
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 20px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: transform 0.2s ease;
+        }
+
+        .chat-send-btn:hover {
+            transform: scale(1.05);
+        }
+
+        .chat-toggle {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #4f46e5, #7c3aed);
+            color: white;
+            border: none;
+            font-size: 1.5rem;
+            cursor: pointer;
+            box-shadow: 0 5px 15px rgba(79, 70, 229, 0.4);
+            z-index: 999;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s ease;
+        }
+
+        .chat-toggle:hover {
+            transform: scale(1.1);
+        }
+
+        .typing-indicator {
+            display: flex;
+            gap: 4px;
+            padding: 10px 15px;
+            align-self: flex-start;
+        }
+
+        .typing-dot {
+            width: 8px;
+            height: 8px;
+            background: #4f46e5;
+            border-radius: 50%;
+            animation: typing 1.4s infinite;
+        }
+
+        .typing-dot:nth-child(2) {
+            animation-delay: 0.2s;
+        }
+
+        .typing-dot:nth-child(3) {
+            animation-delay: 0.4s;
+        }
+
+        @keyframes typing {
+
+            0%,
+            60%,
+            100% {
+                transform: translateY(0);
+                opacity: 0.4;
+            }
+
+            30% {
+                transform: translateY(-10px);
+                opacity: 1;
+            }
+        }
+
+        .quick-replies {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            padding: 0 15px 10px 15px;
+        }
+
+        .quick-reply {
+            background: #f3f4f6;
+            border: 1px solid #e5e7eb;
+            padding: 6px 12px;
+            border-radius: 16px;
+            font-size: 0.8rem;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .quick-reply:hover {
+            background: #e5e7eb;
+            border-color: #4f46e5;
+        }
+
+        /* Temperature Scan Styles */
+        .temp-scan-btn {
+            background: linear-gradient(135deg, #10b981, #06b6d4);
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 0.9rem;
+        }
+
+        .temp-scan-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(16, 185, 129, 0.4);
+        }
+
+        .temp-scan-btn:active {
+            transform: translateY(0);
+        }
+
+        .temp-scan-modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.8);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 2000;
+            backdrop-filter: blur(5px);
+        }
+
+        .scan-container {
+            background: white;
+            padding: 30px;
+            border-radius: 16px;
+            text-align: center;
+            max-width: 500px;
+            width: 90%;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3);
+            position: relative;
+        }
+
+        .scan-video {
+            width: 100%;
+            max-width: 320px;
+            border-radius: 12px;
+            border: 2px solid #e5e7eb;
+            background: #000;
+        }
+
+        .scan-instructions {
+            margin: 20px 0;
+            color: #333;
+            line-height: 1.6;
+        }
+
+        .scan-progress {
+            width: 100%;
+            height: 8px;
+            background: #e5e7eb;
+            border-radius: 4px;
+            margin: 20px 0;
+            overflow: hidden;
+        }
+
+        .scan-progress-bar {
+            height: 100%;
+            background: linear-gradient(135deg, #4f46e5, #7c3aed);
+            width: 0%;
+            transition: width 0.5s ease;
+        }
+
+        .scan-status {
+            font-size: 1.2rem;
+            font-weight: 700;
+            color: #4f46e5;
+            margin-bottom: 15px;
+        }
+
+        .scan-actions {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+            margin-top: 20px;
+        }
+
+        .scan-btn {
+            padding: 10px 20px;
+            border-radius: 8px;
+            border: none;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .scan-start-btn {
+            background: linear-gradient(135deg, #4f46e5, #7c3aed);
+            color: white;
+        }
+
+        .scan-cancel-btn {
+            background: #ef4444;
+            color: white;
+        }
+
+        .scan-start-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(79, 70, 229, 0.4);
+        }
+
+        .scan-cancel-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(239, 68, 68, 0.4);
+        }
+
+        /* AI Health Analysis Styles */
+        .ai-analyze-btn {
+            background: linear-gradient(135deg, #8b5cf6, #ec4899);
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 0.9rem;
+        }
+
+        .ai-analyze-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(139, 92, 246, 0.4);
+        }
+
+        .ai-analyze-btn:active {
+            transform: translateY(0);
+        }
+
+
+        .ai-analysis-modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.8);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 2000;
+            backdrop-filter: blur(5px);
+        }
+
+        .analysis-container {
+            background: white;
+            padding: 30px;
+            border-radius: 16px;
+            text-align: center;
+            max-width: 600px;
+            width: 90%;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3);
+            position: relative;
+        }
+
+        .analysis-header {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .ai-icon {
+            font-size: 2rem;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0% {
+                transform: scale(1);
+            }
+
+            50% {
+                transform: scale(1.1);
+            }
+
+            100% {
+                transform: scale(1);
+            }
+        }
+
+        .analysis-form {
+            display: grid;
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .form-group {
+            text-align: left;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #333;
+        }
+
+        .form-group input,
+        .form-group textarea,
+        .form-group select {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e5e7eb;
+            border-radius: 8px;
+            font-size: 0.9rem;
+            outline: none;
+            transition: border-color 0.3s ease;
+        }
+
+        .form-group input:focus,
+        .form-group textarea:focus,
+        .form-group select:focus {
+            border-color: #8b5cf6;
+            box-shadow: 0 0 0 3px rgba(139, 92, 246, 0.1);
+        }
+
+        .analysis-results {
+            background: #f8fafc;
+            border: 1px solid #e5e7eb;
+            border-radius: 12px;
+            padding: 20px;
+            margin-top: 20px;
+            text-align: left;
+            display: none;
+        }
+
+        .result-item {
+            margin-bottom: 15px;
+            padding-bottom: 15px;
+            border-bottom: 1px solid #e5e7eb;
+        }
+
+        .result-item:last-child {
+            border-bottom: none;
+            margin-bottom: 0;
+            padding-bottom: 0;
+        }
+
+        .result-label {
+            font-weight: 700;
+            color: #4f46e5;
+            margin-bottom: 5px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .result-value {
+            color: #333;
+            line-height: 1.5;
+        }
+
+        .analysis-actions {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+            margin-top: 20px;
+        }
+
+        .analysis-btn {
+            padding: 12px 24px;
+            border-radius: 8px;
+            border: none;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 0.9rem;
+        }
+
+        .analyze-btn {
+            background: linear-gradient(135deg, #8b5cf6, #ec4899);
+            color: white;
+        }
+
+        .save-btn {
+            background: #10b981;
+            color: white;
+        }
+
+        .close-btn {
+            background: #ef4444;
+            color: white;
+        }
+
+        .analyze-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(139, 92, 246, 0.4);
+        }
+
+        .save-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(16, 185, 129, 0.4);
+        }
+
+        .close-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(239, 68, 68, 0.4);
+        }
+    </style>
+</head>
+
+<body>
+    <div class="app-container">
+        <div class="app-header">
+            <div class="welcome-section">
+                <div class="user-avatar">U</div>
+                <div>
+                    <h1 style="font-size: 1.5rem; margin: 0; color: var(--text-color);">Welcome to Tele Doctor Live</h1>
+                    <p style="margin: 5px 0 0 0; color: var(--light-text);">Your health, our priority</p>
+                </div>
+            </div>
+            <button class="logout-btn" onclick="logout()">Logout</button>
+        </div>
+
+        <div class="main-content">
+            <div class="dashboard-card">
+                <div class="card-title">
+                    <i>🏥</i>
+                    Health Dashboard
+                </div>
+
+                <div class="quick-actions">
+                    <div class="action-btn" onclick="bookAppointment()">
+                        <div class="action-icon">📅</div>
+                        <div class="action-label">Book Appointment</div>
+                    </div>
+                    <div>
+                    <button onclick="window.location.href='my-appointments.html'">
+    View My Appointments
+</button>
+                    <div class="action-btn" onclick="startConsultation()">
+                        <div class="action-icon">📹</div>
+                        <div class="action-label">Video Consultation</div>
+                    </div>
+                    <div class="action-btn" onclick="viewRecords()">
+                        <div class="action-icon">📁</div>
+                        <div class="action-label">Medical Records</div>
+                    </div>
+                    <div class="action-btn" onclick="makePayment()">
+                        <div class="action-icon">💳</div>
+                        <div class="action-label">Payments</div>
+                    </div>
+                </div>
+
+                <div style="margin-top: 20px;">
+                    <h3 style="margin-bottom: 15px; color: var(--text-color);">Vital Signs Monitoring</h3>
+                    <div class="status-grid">
+                        <div class="status-item">
+                            <div class="temp-display" id="body-temp">--</div>
+                            <div class="temp-unit">°C</div>
+                            <div class="status-label">Body Temperature</div>
+                        </div>
+                        <div class="status-item">
+                            <div class="status-value" id="heart-rate">--</div>
+                            <div class="status-label">Heart Rate</div>
+                        </div>
+                        <div class="status-item">
+                            <div class="status-value" id="blood-pressure">--</div>
+                            <div class="status-label">Blood Pressure</div>
+                        </div>
+                        <div class="status-item">
+                            <div class="status-value" id="oxygen-level">--</div>
+                            <div class="status-label">Oxygen Level</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="dashboard-card">
+                <div class="card-title">
+                    <i>✨</i>
+                    Features
+                </div>
+
+                <div class="feature-grid">
+                    <div class="feature-card">
+                        <div class="feature-title">🌡️ Automatic Temperature Sensing</div>
+                        <div class="feature-desc">AI-powered thermal analysis using your device camera</div>
+                        <div style="margin-top: 10px;">
+                            <button class="temp-scan-btn" onclick="startTemperatureScan()">🌡️ Start Scan</button>
+                            <div class="temp-result" id="temp-result"
+                                style="margin-top: 8px; font-weight: bold; color: #4f46e5; display: none;">
+                                Temperature: <span id="temp-value">--</span>°C
+                            </div>
+                        </div>
+                    </div>
+                    <div class="feature-card">
+                        <div class="feature-title">Video Consultations</div>
+                        <div class="feature-desc">High-quality video calls with healthcare professionals</div>
+                    </div>
+                    <div class="feature-card">
+                        <div class="feature-title">🤖 AI Health Analysis</div>
+                        <div class="feature-desc">Smart analysis of medical reports and health data</div>
+                        <div style="margin-top: 10px;">
+                            <button class="ai-analyze-btn" onclick="openAIAnalysis()">🤖 Analyze Reports</button>
+                            <div class="ai-result" id="ai-result"
+                                style="margin-top: 8px; font-weight: bold; color: #4f46e5; display: none;">
+                                Analysis: <span id="ai-analysis-text">--</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div style="margin-top: 30px; text-align: center;">
+                    <div style="font-size: 2rem; margin-bottom: 10px;">🏥</div>
+                    <h3 style="margin-bottom: 10px; color: var(--text-color);">Tele Doctor Live</h3>
+                    <p style="color: var(--light-text); font-size: 0.9rem; line-height: 1.5;">
+                        Connecting patients with healthcare professionals through advanced technology for better,
+                        faster, and more accessible healthcare services.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Chat System -->
+    <div class="chat-container" id="chat-container">
+        <div class="chat-header">
+            <div class="chat-title">
+                <span>🤖</span>
+                Health Assistant
+            </div>
+            <button class="chat-minimize" onclick="toggleChat()">−</button>
+        </div>
+        <div class="chat-messages" id="chat-messages">
+            <div class="message bot">
+                Hello! I'm your Tele Doctor Live Health Assistant. How can I help you today?
+            </div>
+            <div class="quick-replies">
+                <div class="quick-reply" onclick="sendQuickReply('How to book appointment')">📅 Book Appointment</div>
+                <div class="quick-reply" onclick="sendQuickReply('How to use video consultation')">📹 Video Chat</div>
+                <div class="quick-reply" onclick="sendQuickReply('How to make payment')">💳 Payment Help</div>
+                <div class="quick-reply" onclick="sendQuickReply('What are the features')">✨ Features</div>
+            </div>
+        </div>
+        <div class="chat-input-container">
+            <input type="text" class="chat-input" id="chat-input" placeholder="Type your message..."
+                onkeypress="handleKeyPress(event)">
+            <button class="chat-send-btn" onclick="sendMessage()">Send</button>
+        </div>
+    </div>
+
+    <button class="chat-toggle" onclick="toggleChat()" id="chat-toggle">💬</button>
+
+    <!-- AI Health Analysis Modal -->
+    <div class="ai-analysis-modal" id="ai-analysis-modal">
+        <div class="analysis-container">
+            <div class="analysis-header">
+                <div class="ai-icon">🤖</div>
+                <div>
+                    <h3 style="margin: 0; color: #4f46e5;">AI Health Analysis</h3>
+                    <p style="margin: 5px 0 0 0; color: #666;">Smart analysis of medical reports and health data</p>
+                </div>
+            </div>
+
+            <form class="analysis-form" id="analysis-form">
+                <div class="form-group">
+                    <label for="patient-name">Patient Name</label>
+                    <input type="text" id="patient-name" placeholder="Enter patient name">
+                </div>
+
+                <div class="form-group">
+                    <label for="report-type">Report Type</label>
+                    <select id="report-type">
+                        <option value="">Select report type</option>
+                        <option value="blood-test">Blood Test</option>
+                        <option value="urine-test">Urine Test</option>
+                        <option value="x-ray">X-Ray</option>
+                        <option value="ecg">ECG</option>
+                        <option value="mri">MRI</option>
+                        <option value="ct-scan">CT Scan</option>
+                        <option value="ultrasound">Ultrasound</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="symptoms">Current Symptoms</label>
+                    <textarea id="symptoms" rows="3" placeholder="Describe current symptoms..."></textarea>
+                </div>
+
+                <div class="form-group">
+                    <label for="medical-history">Medical History</label>
+                    <textarea id="medical-history" rows="3"
+                        placeholder="Previous conditions, medications, allergies..."></textarea>
+                </div>
+
+                <div class="form-group">
+                    <label for="lab-results">Lab Results (Optional)</label>
+                    <textarea id="lab-results" rows="4" placeholder="Enter lab values, ranges, etc..."></textarea>
+                </div>
+            </form>
+
+            <div class="analysis-results" id="analysis-results">
+                <div class="result-item">
+                    <div class="result-label">📊 Analysis Summary</div>
+                    <div class="result-value" id="analysis-summary">Analyzing health data...</div>
+                </div>
+
+                <div class="result-item">
+                    <div class="result-label">⚠️ Potential Concerns</div>
+                    <div class="result-value" id="potential-concerns">Checking for abnormalities...</div>
+                </div>
+
+                <div class="result-item">
+                    <div class="result-label">💡 Recommendations</div>
+                    <div class="result-value" id="recommendations">Generating personalized advice...</div>
+                </div>
+
+                <div class="result-item">
+                    <div class="result-label">📅 Next Steps</div>
+                    <div class="result-value" id="next-steps">Suggesting follow-up actions...</div>
+                </div>
+            </div>
+
+            <div class="analysis-actions">
+                <button class="analysis-btn analyze-btn" id="analyze-btn" onclick="performAIAnalysis()">🤖
+                    Analyze</button>
+                <button class="analysis-btn save-btn" onclick="saveAnalysis()">💾 Save Report</button>
+                <button class="analysis-btn close-btn" onclick="closeAIAnalysis()">❌ Close</button>
+            </div>
+        </div>
+    </div>
+
+
+    <!-- Temperature Scan Modal -->
+    <div class="temp-scan-modal" id="temp-scan-modal">
+        <div class="scan-container">
+            <h3 style="margin-top: 0; color: #4f46e5;">🌡️ Temperature Scan</h3>
+            <video id="scan-video" class="scan-video" autoplay playsinline></video>
+            <div class="scan-instructions" id="scan-instructions">
+                Please position your face in the camera frame. The system will analyze your thermal patterns to estimate
+                body temperature.
+            </div>
+            <div class="scan-status" id="scan-status">Initializing scan...</div>
+            <div class="scan-progress">
+                <div class="scan-progress-bar" id="scan-progress-bar"></div>
+            </div>
+            <div class="scan-actions">
+                <button class="scan-btn scan-start-btn" id="scan-start-btn" onclick="startScanProcess()">Start
+                    Scan</button>
+                <button class="scan-btn scan-cancel-btn" onclick="closeTemperatureScan()">Cancel</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Simulate vital signs monitoring
+        function updateVitalSigns() {
+            // Simulate body temperature (36.5 - 37.5)
+            const temp = (36.5 + Math.random()).toFixed(1);
+            document.getElementById('body-temp').textContent = temp;
+
+            // Simulate heart rate (60 - 100)
+            const hr = Math.floor(60 + Math.random() * 40);
+            document.getElementById('heart-rate').textContent = hr + ' BPM';
+
+            // Simulate blood pressure (110/70 - 140/90)
+            const sys = Math.floor(110 + Math.random() * 30);
+            const dia = Math.floor(70 + Math.random() * 20);
+            document.getElementById('blood-pressure').textContent = sys + '/' + dia;
+
+            // Simulate oxygen level (95 - 100)
+            const o2 = Math.floor(95 + Math.random() * 5);
+            document.getElementById('oxygen-level').textContent = o2 + '%';
+        }
+
+        // Update vitals every 3 seconds
+        setInterval(updateVitalSigns, 3000);
+
+        // Initialize vitals
+        updateVitalSigns();
+
+        // Feature functions
+        function bookAppointment() {
+            // Redirect to appointment booking page
+            window.location.href = 'appointment.html';
+        }
+
+        function startConsultation() {
+            // Redirect to video chat page
+            window.location.href = 'video-chat.html';
+        }
+
+        function viewRecords() {
+            alert('Viewing medical records...');
+        }
+
+        function makePayment() {
+            // Redirect to payment page
+            window.location.href = 'payment.html';
+        }
+
+        function logout() {
+            if (confirm('Are you sure you want to logout?')) {
+                // Clear user session data
+                localStorage.removeItem('currentUser');
+
+                // Redirect to login page
+                window.location.href = 'index.html';
+            }
+        }
+    </script>
+
+    <!-- Chat System JavaScript -->
+    <script>
+        // Chat System Functions
+        const chatContainer = document.getElementById('chat-container');
+        const chatMessages = document.getElementById('chat-messages');
+        const chatInput = document.getElementById('chat-input');
+        const chatToggle = document.getElementById('chat-toggle');
+        const quickReplies = document.querySelector('.quick-replies');
+
+        // Toggle chat visibility
+        function toggleChat() {
+            chatContainer.classList.toggle('active');
+            if (chatContainer.classList.contains('active')) {
+                chatToggle.style.display = 'none';
+                chatInput.focus();
+            } else {
+                chatToggle.style.display = 'flex';
+            }
+        }
+
+        // Handle Enter key press
+        function handleKeyPress(event) {
+            if (event.key === 'Enter') {
+                sendMessage();
+            }
+        }
+
+        // Send message function
+        function sendMessage() {
+            const message = chatInput.value.trim();
+            if (message === '') return;
+
+            // Add user message
+            addMessage(message, 'user');
+            chatInput.value = '';
+
+            // Hide quick replies after first message
+            if (quickReplies.style.display !== 'none') {
+                quickReplies.style.display = 'none';
+            }
+
+            // Simulate typing delay and respond
+            setTimeout(() => {
+                showTypingIndicator();
+                setTimeout(() => {
+                    removeTypingIndicator();
+                    const response = getBotResponse(message);
+                    addMessage(response, 'bot');
+                }, 1000);
+            }, 500);
+        }
+
+        // Send quick reply
+        function sendQuickReply(message) {
+            chatInput.value = message;
+            sendMessage();
+        }
+
+        // Add message to chat
+        function addMessage(text, sender) {
+            const messageDiv = document.createElement('div');
+            messageDiv.className = `message ${sender}`;
+            messageDiv.textContent = text;
+            chatMessages.appendChild(messageDiv);
+            chatMessages.scrollTop = chatMessages.scrollHeight;
+        }
+
+        // Show typing indicator
+        function showTypingIndicator() {
+            const typingDiv = document.createElement('div');
+            typingDiv.className = 'typing-indicator';
+            typingDiv.id = 'typing-indicator';
+            typingDiv.innerHTML = `
+                <div class="typing-dot"></div>
+                <div class="typing-dot"></div>
+                <div class="typing-dot"></div>
+            `;
+            chatMessages.appendChild(typingDiv);
+            chatMessages.scrollTop = chatMessages.scrollHeight;
+        }
+
+        // Remove typing indicator
+        function removeTypingIndicator() {
+            const typingIndicator = document.getElementById('typing-indicator');
+            if (typingIndicator) {
+                typingIndicator.remove();
+            }
+        }
+
+        // Get bot response based on user input
+        function getBotResponse(message) {
+            const msg = message.toLowerCase();
+
+            // Appointment booking responses
+            if (msg.includes('appointment') || msg.includes('book') || msg.includes('schedule')) {
+                return "To book an appointment:\n\n1. Click on 'Book Appointment' from the dashboard\n2. Select your preferred doctor\n3. Choose available time slot\n4. Confirm your appointment\n\nWould you like me to take you to the appointment booking page?";
+            }
+
+            // Video consultation responses
+            if (msg.includes('video') || msg.includes('consultation') || msg.includes('call') || msg.includes('chat')) {
+                return "For video consultations:\n\n1. Click 'Video Consultation' from dashboard\n2. Allow camera and microphone access\n3. Wait for doctor to join\n4. You can also share your screen if needed\n\nThe video call quality is optimized for your internet connection.";
+            }
+
+            // Payment responses
+            if (msg.includes('payment') || msg.includes('pay') || msg.includes('bill') || msg.includes('money')) {
+                return "Payment options available:\n\n• UPI Payment (PhonePe, Google Pay, Paytm)\n• QR Code scanning\n• Custom payment amounts\n• Secure payment processing\n\nTo make payment, click 'Payments' from the dashboard and follow the instructions.";
+            }
+
+            // Features responses
+            if (msg.includes('feature') || msg.includes('what') || msg.includes('help')) {
+                return "Here are our main features:\n\n🏥 Health Dashboard - Monitor vital signs\n📹 Video Consultations - Live doctor chats\n📅 Appointment Booking - Schedule visits\n💳 Payment System - UPI & QR payments\n📁 Medical Records - Digital health history\n🤖 AI Health Analysis - Smart report analysis\n🌡️ Temperature Monitoring - Real-time tracking\n\nIs there a specific feature you'd like to know more about?";
+            }
+
+            // Login/Registration responses
+            if (msg.includes('login') || msg.includes('register') || msg.includes('signup') || msg.includes('account')) {
+                return "For login and registration:\n\n• Use your username and password to login\n• New users can register with email\n• Your data is securely stored\n• You can logout anytime from dashboard\n\nIf you're having issues, try clearing your browser cache or contact support.";
+            }
+
+            // Health advice responses
+            if (msg.includes('fever') || msg.includes('cold') || msg.includes('headache') || msg.includes('sick')) {
+                return "I'm not a doctor, but here are some general tips:\n\n• Stay hydrated and get plenty of rest\n• Monitor your symptoms\n• Take your temperature regularly\n• If symptoms persist, consult a doctor\n\nFor medical emergencies, please contact emergency services immediately.";
+            }
+
+            // Technical support responses
+            if (msg.includes('error') || msg.includes('not working') || msg.includes('problem') || msg.includes('issue')) {
+                return "For technical issues:\n\n• Refresh the page\n• Check your internet connection\n• Clear browser cache\n• Try using Chrome or Firefox\n• Ensure camera/microphone permissions are allowed\n\nIf problems persist, contact our technical support team.";
+            }
+
+            // General responses
+            if (msg.includes('hello') || msg.includes('hi') || msg.includes('hey')) {
+                return "Hello! I'm your Tele Doctor Live Health Assistant. How can I help you today?\n\nYou can ask me about:\n• Booking appointments\n• Using video consultations\n• Making payments\n• App features\n• Health information";
+            }
+
+            if (msg.includes('thank')) {
+                return "You're welcome! If you need any more assistance, feel free to ask. Have a great day! 😊";
+            }
+
+            if (msg.includes('bye') || msg.includes('goodbye')) {
+                return "Goodbye! Don't hesitate to reach out if you need help. Take care! 👋";
+            }
+
+            // Default response
+            return "I understand you're asking about that. Let me provide you with some helpful information:\n\nIf you need specific assistance with:\n• Appointments - Click 'Book Appointment'\n• Video calls - Click 'Video Consultation'\n• Payments - Click 'Payments'\n• General help - I'm here to assist!\n\nIs there something specific you'd like to know more about?";
+        }
+
+        // Initialize chat system
+        document.addEventListener('DOMContentLoaded', function () {
+            // Auto-focus input when chat opens
+            chatContainer.addEventListener('transitionend', function () {
+                if (chatContainer.classList.contains('active')) {
+                    chatInput.focus();
+                }
+            });
+
+            // Close chat when clicking outside (optional enhancement)
+            document.addEventListener('click', function (e) {
+                if (!chatContainer.contains(e.target) && !chatToggle.contains(e.target) && chatContainer.classList.contains('active')) {
+                    // Only close if clicked outside chat and toggle button
+                    if (e.target.closest('.chat-container') === null && e.target !== chatToggle) {
+                        // Keep chat open unless explicitly toggled
+                    }
+                }
+            });
+        });
+    </script>
+
+    <!-- Temperature Scan JavaScript -->
+    <script>
+        // Temperature Scan Functions
+        let scanStream = null;
+        let scanInterval = null;
+        let scanProgress = 0;
+
+        // Start temperature scan modal
+        function startTemperatureScan() {
+            const modal = document.getElementById('temp-scan-modal');
+            const video = document.getElementById('scan-video');
+            const status = document.getElementById('scan-status');
+            const instructions = document.getElementById('scan-instructions');
+
+            modal.style.display = 'flex';
+            status.textContent = 'Initializing scan...';
+            instructions.textContent = 'Please position your face in the camera frame. The system will analyze your thermal patterns to estimate body temperature.';
+
+            // Request camera access
+            if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
+                navigator.mediaDevices.getUserMedia({ video: true })
+                    .then(function (stream) {
+                        scanStream = stream;
+                        video.srcObject = stream;
+                        document.getElementById('scan-start-btn').style.display = 'inline-block';
+                        document.getElementById('scan-progress-bar').style.width = '0%';
+                        scanProgress = 0;
+                    })
+                    .catch(function (err) {
+                        console.error("Camera access denied:", err);
+                        status.textContent = 'Camera access denied. Please allow camera access to use this feature.';
+                        instructions.textContent = 'Please enable camera permissions in your browser settings and try again.';
+                    });
+            } else {
+                status.textContent = 'Camera not supported on this device.';
+                instructions.textContent = 'This feature requires a device with a camera. Please use a different device.';
+            }
+        }
+
+        // Close temperature scan modal
+        function closeTemperatureScan() {
+            const modal = document.getElementById('temp-scan-modal');
+            const video = document.getElementById('scan-video');
+
+            modal.style.display = 'none';
+
+            // Stop camera stream
+            if (scanStream) {
+                const tracks = scanStream.getTracks();
+                tracks.forEach(track => track.stop());
+                scanStream = null;
+            }
+
+            video.srcObject = null;
+            document.getElementById('scan-start-btn').style.display = 'none';
+        }
+
+        // Start the actual scanning process
+        function startScanProcess() {
+            const status = document.getElementById('scan-status');
+            const instructions = document.getElementById('scan-instructions');
+            const progressBar = document.getElementById('scan-progress-bar');
+            const startBtn = document.getElementById('scan-start-btn');
+
+            startBtn.style.display = 'none';
+            status.textContent = 'Analyzing thermal patterns...';
+            instructions.textContent = 'Please remain still while the system analyzes your thermal signature.';
+
+            // Simulate scanning process
+            scanProgress = 0;
+            progressBar.style.width = '0%';
+
+            scanInterval = setInterval(function () {
+                scanProgress += 10;
+                progressBar.style.width = scanProgress + '%';
+
+                if (scanProgress >= 100) {
+                    clearInterval(scanInterval);
+                    completeTemperatureScan();
+                }
+            }, 500);
+        }
+
+        // Complete the temperature scan
+        function completeTemperatureScan() {
+            const status = document.getElementById('scan-status');
+            const instructions = document.getElementById('scan-instructions');
+            const tempResult = document.getElementById('temp-result');
+            const tempValue = document.getElementById('temp-value');
+
+            // Generate realistic temperature reading
+            const baseTemp = 36.5;
+            const variation = Math.random() * 2.0; // Random variation between 0-2
+            const finalTemp = (baseTemp + variation).toFixed(1);
+
+            status.textContent = 'Scan Complete!';
+            instructions.textContent = `Your estimated body temperature is ${finalTemp}°C. This is an AI-powered estimation and should not replace professional medical advice.`;
+
+            // Update the temperature result in the feature card
+            tempResult.style.display = 'block';
+            tempValue.textContent = finalTemp;
+
+            // Update the main dashboard temperature display
+            document.getElementById('body-temp').textContent = finalTemp;
+
+            // Add scan button back for re-scanning
+            const startBtn = document.getElementById('scan-start-btn');
+            startBtn.textContent = 'Scan Again';
+            startBtn.style.display = 'inline-block';
+            startBtn.onclick = function () {
+                startScanProcess();
+            };
+        }
+
+        // Enhanced chat response for temperature sensing
+        function getBotResponse(message) {
+            const msg = message.toLowerCase();
+
+            // Temperature sensing specific responses
+            if (msg.includes('temperature') || msg.includes('temp') || msg.includes('fever')) {
+                return "Our Automatic Temperature Sensing feature uses AI-powered thermal analysis:\n\n🌡️ How it works:\n1. Click 'Start Scan' in the Temperature Sensing feature\n2. Allow camera access when prompted\n3. Position your face in the camera frame\n4. The system analyzes thermal patterns\n5. Get an estimated body temperature reading\n\n💡 Tips:\n• Ensure good lighting\n• Keep face centered in frame\n• Remain still during scan\n• This is for informational purposes only";
+            }
+
+            // Rest of the existing responses...
+            if (msg.includes('appointment') || msg.includes('book') || msg.includes('schedule')) {
+                return "To book an appointment:\n\n1. Click on 'Book Appointment' from the dashboard\n2. Select your preferred doctor\n3. Choose available time slot\n4. Confirm your appointment\n\nWould you like me to take you to the appointment booking page?";
+            }
+
+            if (msg.includes('video') || msg.includes('consultation') || msg.includes('call') || msg.includes('chat')) {
+                return "For video consultations:\n\n1. Click 'Video Consultation' from dashboard\n2. Allow camera and microphone access\n3. Wait for doctor to join\n4. You can also share your screen if needed\n\nThe video call quality is optimized for your internet connection.";
+            }
+
+            if (msg.includes('payment') || msg.includes('pay') || msg.includes('bill') || msg.includes('money')) {
+                return "Payment options available:\n\n• UPI Payment (PhonePe, Google Pay, Paytm)\n• QR Code scanning\n• Custom payment amounts\n• Secure payment processing\n\nTo make payment, click 'Payments' from the dashboard and follow the instructions.";
+            }
+
+            if (msg.includes('feature') || msg.includes('what') || msg.includes('help')) {
+                return "Here are our main features:\n\n🏥 Health Dashboard - Monitor vital signs\n📹 Video Consultations - Live doctor chats\n📅 Appointment Booking - Schedule visits\n💳 Payment System - UPI & QR payments\n📁 Medical Records - Digital health history\n🤖 AI Health Analysis - Smart report analysis\n🌡️ Temperature Monitoring - Real-time tracking\n\nIs there a specific feature you'd like to know more about?";
+            }
+
+            if (msg.includes('login') || msg.includes('register') || msg.includes('signup') || msg.includes('account')) {
+                return "For login and registration:\n\n• Use your username and password to login\n• New users can register with email\n• Your data is securely stored\n• You can logout anytime from dashboard\n\nIf you're having issues, try clearing your browser cache or contact support.";
+            }
+
+            if (msg.includes('hello') || msg.includes('hi') || msg.includes('hey')) {
+                return "Hello! I'm your Tele Doctor Live Health Assistant. How can I help you today?\n\nYou can ask me about:\n• Booking appointments\n• Using video consultations\n• Making payments\n• App features\n• Health information";
+            }
+
+            if (msg.includes('thank')) {
+                return "You're welcome! If you need any more assistance, feel free to ask. Have a great day! 😊";
+            }
+
+            if (msg.includes('bye') || msg.includes('goodbye')) {
+                return "Goodbye! Don't hesitate to reach out if you need help. Take care! 👋";
+            }
+
+            return "I understand you're asking about that. Let me provide you with some helpful information:\n\nIf you need specific assistance with:\n• Appointments - Click 'Book Appointment'\n• Video calls - Click 'Video Consultation'\n• Payments - Click 'Payments'\n• General help - I'm here to assist!\n\nIs there something specific you'd like to know more about?";
+        }
+    </script>
+
+    <!-- AI Health Analysis JavaScript -->
+    <script>
+        // AI Health Analysis Functions
+        let analysisInterval = null;
+        let analysisProgress = 0;
+
+        // Open AI analysis modal
+        function openAIAnalysis() {
+            const modal = document.getElementById('ai-analysis-modal');
+            const form = document.getElementById('analysis-form');
+            const results = document.getElementById('analysis-results');
+            const analyzeBtn = document.getElementById('analyze-btn');
+
+            modal.style.display = 'flex';
+            results.style.display = 'none';
+            analyzeBtn.disabled = false;
+
+            // Reset form
+            form.reset();
+
+            // Reset result texts
+            document.getElementById('analysis-summary').textContent = 'Analyzing health data...';
+            document.getElementById('potential-concerns').textContent = 'Checking for abnormalities...';
+            document.getElementById('recommendations').textContent = 'Generating personalized advice...';
+            document.getElementById('next-steps').textContent = 'Suggesting follow-up actions...';
+        }
+
+        // Close AI analysis modal
+        function closeAIAnalysis() {
+            const modal = document.getElementById('ai-analysis-modal');
+            modal.style.display = 'none';
+
+            // Stop any running analysis
+            if (analysisInterval) {
+                clearInterval(analysisInterval);
+                analysisInterval = null;
+            }
+        }
+
+        // Perform AI analysis
+        function performAIAnalysis() {
+            const form = document.getElementById('analysis-form');
+            const results = document.getElementById('analysis-results');
+            const analyzeBtn = document.getElementById('analyze-btn');
+            const patientName = document.getElementById('patient-name').value.trim();
+            const reportType = document.getElementById('report-type').value;
+            const symptoms = document.getElementById('symptoms').value.trim();
+            const medicalHistory = document.getElementById('medical-history').value.trim();
+
+            // Validate form
+            if (!patientName || !reportType) {
+                alert('Please enter patient name and select report type.');
+                return;
+            }
+
+            // Start analysis process
+            analyzeBtn.disabled = true;
+            results.style.display = 'block';
+
+            // Update summary
+            document.getElementById('analysis-summary').textContent = `Analyzing ${reportType.replace('-', ' ')} report for ${patientName}...`;
+
+            // Simulate AI analysis process
+            analysisProgress = 0;
+            const progressInterval = setInterval(() => {
+                analysisProgress += 5;
+
+                // Update progress indicators (simulated with text changes)
+                if (analysisProgress === 20) {
+                    document.getElementById('analysis-summary').textContent = `Processing medical data for ${patientName}...`;
+                } else if (analysisProgress === 40) {
+                    document.getElementById('potential-concerns').textContent = 'Scanning for potential health concerns...';
+                } else if (analysisProgress === 60) {
+                    document.getElementById('recommendations').textContent = 'Generating personalized health recommendations...';
+                } else if (analysisProgress === 80) {
+                    document.getElementById('next-steps').textContent = 'Preparing follow-up action plan...';
+                }
+
+                if (analysisProgress >= 100) {
+                    clearInterval(progressInterval);
+                    completeAIAnalysis(patientName, reportType, symptoms, medicalHistory);
+                }
+            }, 200);
+        }
+
+        // Complete AI analysis with results
+        function completeAIAnalysis(patientName, reportType, symptoms, medicalHistory) {
+            const summaryEl = document.getElementById('analysis-summary');
+            const concernsEl = document.getElementById('potential-concerns');
+            const recommendationsEl = document.getElementById('recommendations');
+            const nextStepsEl = document.getElementById('next-steps');
+
+            // Generate analysis results based on report type
+            const analysisResults = generateAnalysisResults(reportType, symptoms, medicalHistory);
+
+            // Update results
+            summaryEl.textContent = analysisResults.summary;
+            concernsEl.textContent = analysisResults.concerns;
+            recommendationsEl.textContent = analysisResults.recommendations;
+            nextStepsEl.textContent = analysisResults.nextSteps;
+
+            // Update the feature card result
+            const aiResult = document.getElementById('ai-result');
+            const aiAnalysisText = document.getElementById('ai-analysis-text');
+
+            aiResult.style.display = 'block';
+            aiAnalysisText.textContent = `Analysis Complete - ${reportType.replace('-', ' ')} Report`;
+        }
+
+        // Generate analysis results based on input
+        function generateAnalysisResults(reportType, symptoms, medicalHistory) {
+            const baseConcerns = [
+                "Normal ranges detected in most parameters",
+                "Minor variations within acceptable limits",
+                "No immediate critical concerns identified"
+            ];
+
+            const baseRecommendations = [
+                "Maintain current healthy lifestyle habits",
+                "Continue regular monitoring of vital signs",
+                "Stay hydrated and maintain balanced nutrition",
+                "Ensure adequate rest and stress management"
+            ];
+
+            const baseNextSteps = [
+                "Schedule follow-up consultation in 3-6 months",
+                "Monitor symptoms and report any changes",
+                "Consider additional specialized tests if needed",
+                "Maintain regular exercise routine"
+            ];
+
+            let summary = "AI analysis complete. All parameters within normal ranges.";
+            let concerns = baseConcerns[Math.floor(Math.random() * baseConcerns.length)];
+            let recommendations = baseRecommendations[Math.floor(Math.random() * baseRecommendations.length)];
+            let nextSteps = baseNextSteps[Math.floor(Math.random() * baseNextSteps.length)];
+
+            // Custom analysis based on report type
+            switch (reportType) {
+                case 'blood-test':
+                    summary = "Complete blood count analysis shows healthy blood parameters.";
+                    concerns = symptoms ?
+                        "Elevated white blood cell count may indicate mild infection. Monitor symptoms closely." :
+                        "Slightly elevated cholesterol levels detected. Consider dietary modifications.";
+                    recommendations = "Increase intake of fruits, vegetables, and whole grains. Regular cardiovascular exercise recommended.";
+                    nextSteps = "Follow up with lipid profile test in 3 months. Consider consultation with nutritionist.";
+                    break;
+
+                case 'urine-test':
+                    summary = "Urinalysis indicates normal kidney function and hydration levels.";
+                    concerns = "Trace amounts of protein detected. Monitor kidney health.";
+                    recommendations = "Maintain adequate hydration. Reduce sodium intake if blood pressure is elevated.";
+                    nextSteps = "Repeat urine test in 6 months or sooner if symptoms develop.";
+                    break;
+
+                case 'x-ray':
+                    summary = "X-ray imaging shows normal bone structure and alignment.";
+                    concerns = symptoms ?
+                        "Minor joint space narrowing observed. May indicate early osteoarthritis." :
+                        "Clear lung fields with no abnormalities detected.";
+                    recommendations = "Maintain joint health through low-impact exercises. Consider calcium and vitamin D supplementation.";
+                    nextSteps = "Follow up with orthopedic consultation if joint pain persists.";
+                    break;
+
+                case 'ecg':
+                    summary = "Electrocardiogram shows normal heart rhythm and electrical activity.";
+                    concerns = "Slight variation in heart rate variability. Monitor stress levels.";
+                    recommendations = "Practice stress reduction techniques. Maintain regular cardiovascular exercise.";
+                    nextSteps = "Annual ECG recommended for preventive cardiac health monitoring.";
+                    break;
+
+                case 'mri':
+                    summary = "Magnetic Resonance Imaging shows normal soft tissue structure.";
+                    concerns = "Minor disc bulging detected at L4-L5 level.";
+                    recommendations = "Core strengthening exercises recommended. Maintain proper posture during daily activities.";
+                    nextSteps = "Physical therapy consultation recommended for targeted exercise program.";
+                    break;
+
+                case 'ct-scan':
+                    summary = "Computed Tomography scan shows normal organ structure and density.";
+                    concerns = "Small calcification noted in right kidney. Monitor for stone formation.";
+                    recommendations = "Increase fluid intake to 2-3 liters daily. Limit oxalate-rich foods.";
+                    nextSteps = "Follow up with urology consultation if symptoms of kidney stones develop.";
+                    break;
+
+                case 'ultrasound':
+                    summary = "Ultrasound imaging shows normal organ morphology and blood flow.";
+                    concerns = "Mild fatty liver changes detected. Monitor liver health.";
+                    recommendations = "Reduce alcohol consumption. Maintain healthy weight through diet and exercise.";
+                    nextSteps = "Follow up with liver function tests in 6 months.";
+                    break;
+            }
+
+            // Enhance recommendations based on symptoms
+            if (symptoms) {
+                recommendations += `\n\nAdditional recommendations for your symptoms (${symptoms}):`;
+                recommendations += "\n• Rest and hydration are important for recovery";
+                recommendations += "\n• Monitor symptom progression and report changes";
+                recommendations += "\n• Consider over-the-counter remedies as needed";
+            }
+
+            // Enhance next steps based on medical history
+            if (medicalHistory) {
+                nextSteps += `\n\nPersonalized follow-up based on your medical history:`;
+                nextSteps += "\n• Share this analysis with your primary care physician";
+                nextSteps += "\n• Consider specialist consultation for chronic conditions";
+                nextSteps += "\n• Maintain regular monitoring of existing conditions";
+            }
+
+            return {
+                summary,
+                concerns,
+                recommendations,
+                nextSteps
+            };
+        }
+
+        // Save analysis report
+        function saveAnalysis() {
+            const patientName = document.getElementById('patient-name').value.trim();
+            const reportType = document.getElementById('report-type').value;
+            const summary = document.getElementById('analysis-summary').textContent;
+            const concerns = document.getElementById('potential-concerns').textContent;
+            const recommendations = document.getElementById('recommendations').textContent;
+            const nextSteps = document.getElementById('next-steps').textContent;
+
+            if (!patientName || !reportType) {
+                alert('Please complete the analysis first.');
+                return;
+            }
+
+            // Create report content
+            const reportContent = `
+AI Health Analysis Report
+Generated: ${new Date().toLocaleString()}
+Patient: ${patientName}
+Report Type: ${reportType.replace('-', ' ')}
+
+ANALYSIS SUMMARY:
+${summary}
+
+POTENTIAL CONCERNS:
+${concerns}
+
+RECOMMENDATIONS:
+${recommendations}
+
+NEXT STEPS:
+${nextSteps}
+
+Note: This is an AI-generated analysis for informational purposes only.
+Always consult with a qualified healthcare professional for medical advice.
+            `;
+
+            // Create download link
+            const blob = new Blob([reportContent], { type: 'text/plain' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `${patientName.replace(/\s+/g, '_')}_${reportType}_analysis.txt`;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+
+            alert('Analysis report saved successfully!');
+        }
+
+        // Enhanced chat response for AI health analysis
+        function getBotResponse(message) {
+            const msg = message.toLowerCase();
+
+            // AI Health Analysis specific responses
+            if (msg.includes('ai') || msg.includes('analysis') || msg.includes('report') || msg.includes('medical')) {
+                return "Our AI Health Analysis feature provides smart analysis of medical reports:\n\n🤖 How it works:\n1. Click 'Analyze Reports' in the AI Health Analysis feature\n2. Fill in patient information and report details\n3. Select report type (Blood Test, X-Ray, MRI, etc.)\n4. Describe symptoms and medical history\n5. Get AI-powered analysis with recommendations\n\n💡 Features:\n• Smart report analysis\n• Personalized recommendations\n• Potential concern detection\n• Follow-up action plans\n• Report saving capability";
+            }
+
+            // Temperature sensing specific responses
+            if (msg.includes('temperature') || msg.includes('temp') || msg.includes('fever')) {
+                return "Our Automatic Temperature Sensing feature uses AI-powered thermal analysis:\n\n🌡️ How it works:\n1. Click 'Start Scan' in the Temperature Sensing feature\n2. Allow camera access when prompted\n3. Position your face in the camera frame\n4. The system analyzes thermal patterns\n5. Get an estimated body temperature reading\n\n💡 Tips:\n• Ensure good lighting\n• Keep face centered in frame\n• Remain still during scan\n• This is for informational purposes only";
+            }
+
+            // Rest of the existing responses...
+            if (msg.includes('appointment') || msg.includes('book') || msg.includes('schedule')) {
+                return "To book an appointment:\n\n1. Click on 'Book Appointment' from the dashboard\n2. Select your preferred doctor\n3. Choose available time slot\n4. Confirm your appointment\n\nWould you like me to take you to the appointment booking page?";
+            }
+
+            if (msg.includes('video') || msg.includes('consultation') || msg.includes('call') || msg.includes('chat')) {
+                return "For video consultations:\n\n1. Click 'Video Consultation' from dashboard\n2. Allow camera and microphone access\n3. Wait for doctor to join\n4. You can also share your screen if needed\n\nThe video call quality is optimized for your internet connection.";
+            }
+
+            if (msg.includes('payment') || msg.includes('pay') || msg.includes('bill') || msg.includes('money')) {
+                return "Payment options available:\n\n• UPI Payment (PhonePe, Google Pay, Paytm)\n• QR Code scanning\n• Custom payment amounts\n• Secure payment processing\n\nTo make payment, click 'Payments' from the dashboard and follow the instructions.";
+            }
+
+            if (msg.includes('feature') || msg.includes('what') || msg.includes('help')) {
+                return "Here are our main features:\n\n🏥 Health Dashboard - Monitor vital signs\n📹 Video Consultations - Live doctor chats\n📅 Appointment Booking - Schedule visits\n💳 Payment System - UPI & QR payments\n📁 Medical Records - Digital health history\n🤖 AI Health Analysis - Smart report analysis\n🌡️ Temperature Monitoring - Real-time tracking\n\nIs there a specific feature you'd like to know more about?";
+            }
+
+            if (msg.includes('login') || msg.includes('register') || msg.includes('signup') || msg.includes('account')) {
+                return "For login and registration:\n\n• Use your username and password to login\n• New users can register with email\n• Your data is securely stored\n• You can logout anytime from dashboard\n\nIf you're having issues, try clearing your browser cache or contact support.";
+            }
+
+            if (msg.includes('hello') || msg.includes('hi') || msg.includes('hey')) {
+                return "Hello! I'm your Tele Doctor Live Health Assistant. How can I help you today?\n\nYou can ask me about:\n• Booking appointments\n• Using video consultations\n• Making payments\n• App features\n• Health information";
+            }
+
+            if (msg.includes('thank')) {
+                return "You're welcome! If you need any more assistance, feel free to ask. Have a great day! 😊";
+            }
+
+            if (msg.includes('bye') || msg.includes('goodbye')) {
+                return "Goodbye! Don't hesitate to reach out if you need help. Take care! 👋";
+            }
+
+            return "I understand you're asking about that. Let me provide you with some helpful information:\n\nIf you need specific assistance with:\n• Appointments - Click 'Book Appointment'\n• Video calls - Click 'Video Consultation'\n• Payments - Click 'Payments'\n• General help - I'm here to assist!\n\nIs there something specific you'd like to know more about?";
+        }
+    </script>
+
+
+    <!-- PWA Service Worker -->
+    <script>
+        // Register Service Worker for PWA functionality
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', () => {
+                navigator.serviceWorker.register('sw.js')
+                    .then((registration) => {
+                        console.log('SW registered: ', registration);
+                    })
+                    .catch((registrationError) => {
+                        console.log('SW registration failed: ', registrationError);
+                    });
+            });
+        }
+    </script>
+</body>
+
+</html>

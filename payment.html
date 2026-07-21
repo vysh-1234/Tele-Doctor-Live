@@ -1,0 +1,713 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tele Doctor Live - Payment</title>
+    <link rel="stylesheet" href="styles.css">
+    <style>
+        /* Payment Page Styles */
+        body {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            color: #333;
+        }
+
+        .payment-container {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+            padding: 40px;
+            width: 100%;
+            max-width: 500px;
+            text-align: center;
+        }
+
+        .payment-header {
+            margin-bottom: 30px;
+        }
+
+        .payment-icon {
+            font-size: 3rem;
+            margin-bottom: 15px;
+            display: block;
+        }
+
+        .payment-title {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: #2d3748;
+            margin-bottom: 5px;
+        }
+
+        .payment-subtitle {
+            color: #718096;
+            font-size: 0.9rem;
+        }
+
+        /* Amount Display */
+        .amount-section {
+            background: #f7fafc;
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 30px;
+            border: 2px solid #e2e8f0;
+        }
+
+        .amount-label {
+            color: #718096;
+            font-size: 0.9rem;
+            margin-bottom: 10px;
+            display: block;
+        }
+
+        .amount-value {
+            font-size: 2.5rem;
+            font-weight: 800;
+            color: #4f46e5;
+            font-family: 'Courier New', monospace;
+        }
+
+        /* Payment Methods */
+        .payment-methods {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin-bottom: 30px;
+        }
+
+        .payment-method {
+            background: #f7fafc;
+            border: 2px solid #e2e8f0;
+            border-radius: 12px;
+            padding: 20px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-align: left;
+        }
+
+        .payment-method:hover {
+            border-color: #4f46e5;
+            background: #f0f4ff;
+            transform: translateY(-2px);
+        }
+
+        .payment-method.active {
+            border-color: #4f46e5;
+            background: #f0f4ff;
+            box-shadow: 0 4px 12px rgba(79, 70, 229, 0.2);
+        }
+
+        .method-icon {
+            font-size: 1.5rem;
+            margin-bottom: 10px;
+            display: block;
+        }
+
+        .method-title {
+            font-weight: 700;
+            font-size: 0.9rem;
+            margin-bottom: 5px;
+        }
+
+        .method-desc {
+            font-size: 0.8rem;
+            color: #718096;
+        }
+
+        /* QR Code Section */
+        .qr-section {
+            background: white;
+            border: 2px solid #e2e8f0;
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 30px;
+            display: none;
+        }
+
+        .qr-section.active {
+            display: block;
+            animation: fadeIn 0.5s ease;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .qr-code {
+            width: 200px;
+            height: 200px;
+            background: #f7fafc;
+            border: 1px solid #e2e8f0;
+            border-radius: 8px;
+            margin: 0 auto 20px auto;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2rem;
+        }
+
+        .upi-id {
+            background: #f7fafc;
+            border: 1px solid #e2e8f0;
+            border-radius: 8px;
+            padding: 15px;
+            font-family: 'Courier New', monospace;
+            font-size: 1.1rem;
+            font-weight: bold;
+            color: #4f46e5;
+            margin-bottom: 15px;
+            word-break: break-all;
+        }
+
+        .payment-instructions {
+            text-align: left;
+            font-size: 0.9rem;
+            color: #4a5568;
+            line-height: 1.6;
+        }
+
+        .instruction-step {
+            display: flex;
+            align-items: flex-start;
+            margin-bottom: 10px;
+        }
+
+        .step-number {
+            background: #4f46e5;
+            color: white;
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.8rem;
+            font-weight: bold;
+            margin-right: 10px;
+            flex-shrink: 0;
+        }
+
+        /* UPI Input Section */
+        .upi-input-section {
+            display: none;
+            margin-bottom: 30px;
+        }
+
+        .upi-input-section.active {
+            display: block;
+            animation: fadeIn 0.5s ease;
+        }
+
+        .upi-input {
+            width: 100%;
+            padding: 15px;
+            border: 2px solid #e2e8f0;
+            border-radius: 8px;
+            font-size: 1rem;
+            margin-bottom: 15px;
+            transition: border-color 0.3s ease;
+        }
+
+        .upi-input:focus {
+            outline: none;
+            border-color: #4f46e5;
+        }
+
+        .upi-input::placeholder {
+            color: #a0aec0;
+        }
+
+        /* Payment Status */
+        .payment-status {
+            margin-bottom: 30px;
+            padding: 20px;
+            border-radius: 12px;
+            display: none;
+        }
+
+        .payment-status.success {
+            background: #dcfce7;
+            border: 1px solid #bbf7d0;
+            color: #166534;
+            display: block;
+        }
+
+        .payment-status.error {
+            background: #fee2e2;
+            border: 1px solid #fecaca;
+            color: #991b1b;
+            display: block;
+        }
+
+        .status-icon {
+            font-size: 2rem;
+            margin-bottom: 10px;
+            display: block;
+        }
+
+        /* Buttons */
+        .payment-actions {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+            margin-top: 20px;
+        }
+
+        .btn-payment {
+            background: #4f46e5;
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            border-radius: 8px;
+            font-weight: 700;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            flex: 1;
+        }
+
+        .btn-payment:hover {
+            background: #4338ca;
+            transform: translateY(-2px);
+        }
+
+        .btn-payment.secondary {
+            background: #e2e8f0;
+            color: #4a5568;
+        }
+
+        .btn-payment.secondary:hover {
+            background: #cbd5e0;
+        }
+
+        .btn-payment:disabled {
+            background: #a0aec0;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        /* Loading Animation */
+        .loading-spinner {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 3px solid rgba(255, 255, 255, 0.3);
+            border-radius: 50%;
+            border-top-color: #fff;
+            animation: spin 1s ease-in-out infinite;
+            margin-right: 10px;
+        }
+
+        @keyframes spin {
+            to {
+                transform: rotate(360deg);
+            }
+        }
+
+        /* User Info */
+        .user-info {
+            background: #f7fafc;
+            border-radius: 12px;
+            padding: 15px;
+            margin-bottom: 20px;
+            text-align: left;
+        }
+
+        .user-detail {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 5px;
+            font-size: 0.9rem;
+        }
+
+        .user-detail-label {
+            color: #718096;
+        }
+
+        .user-detail-value {
+            font-weight: 600;
+            color: #2d3748;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="payment-container">
+        <!-- Header -->
+        <div class="payment-header">
+            <span class="payment-icon">💳</span>
+            <h1 class="payment-title">Secure Payment</h1>
+            <p class="payment-subtitle">Complete your consultation payment</p>
+        </div>
+
+        <!-- User Info -->
+        <div class="user-info">
+            <div class="user-detail">
+                <span class="user-detail-label">Patient</span>
+                <span class="user-detail-value" id="payment-username">Loading...</span>
+            </div>
+            <div class="user-detail">
+                <span class="user-detail-label">Consultation Type</span>
+                <span class="user-detail-value">Video Consultation</span>
+            </div>
+            <div class="user-detail">
+                <span class="user-detail-label">Session ID</span>
+                <span class="user-detail-value" id="payment-session">-</span>
+            </div>
+        </div>
+
+        <!-- Amount Section -->
+        <div class="amount-section">
+            <span class="amount-label">Enter Amount to Pay</span>
+            <input type="number" class="upi-input" id="payment-amount" placeholder="Enter amount (e.g., 500)" min="1"
+                step="0.01">
+            <div class="amount-value" id="display-amount">₹0.00</div>
+        </div>
+
+        <!-- Payment Methods -->
+        <div class="payment-methods">
+            <div class="payment-method active" onclick="selectPaymentMethod('upi')" id="method-upi">
+                <span class="method-icon">📱</span>
+                <div class="method-title">UPI Payment</div>
+                <div class="method-desc">Pay via UPI apps (PhonePe, Google Pay, Paytm)</div>
+            </div>
+            <div class="payment-method" onclick="selectPaymentMethod('qr')" id="method-qr">
+                <span class="method-icon">📷</span>
+                <div class="method-title">QR Code</div>
+                <div class="method-desc">Scan QR code with any UPI app</div>
+            </div>
+        </div>
+
+        <!-- UPI Input Section -->
+        <div class="upi-input-section" id="upi-input-section">
+            <input type="text" class="upi-input" id="upi-id-input" placeholder="Enter your UPI ID (e.g., user@upi)">
+            <button class="btn-payment secondary" onclick="initiateUPIPayment()">Pay with UPI</button>
+        </div>
+
+        <!-- QR Code Section -->
+        <div class="qr-section" id="qr-section">
+            <h3 style="margin: 0 0 15px 0; color: #2d3748;">Scan QR Code to Pay</h3>
+            <div class="qr-code" id="qr-display">
+                📱 QR Code
+            </div>
+            <div class="upi-id">telemed@upi</div>
+            <div class="payment-instructions">
+                <div class="instruction-step">
+                    <span class="step-number">1</span>
+                    <span>Open your UPI app (PhonePe, Google Pay, Paytm, etc.)</span>
+                </div>
+                <div class="instruction-step">
+                    <span class="step-number">2</span>
+                    <span>Tap on 'Scan QR Code' option</span>
+                </div>
+                <div class="instruction-step">
+                    <span class="step-number">3</span>
+                    <span>Scan the QR code above</span>
+                </div>
+                <div class="instruction-step">
+                    <span class="step-number">4</span>
+                    <span>Confirm payment of ₹500.00</span>
+                </div>
+                <div class="instruction-step">
+                    <span class="step-number">5</span>
+                    <span>Wait for payment confirmation</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Payment Status -->
+        <div class="payment-status" id="payment-status">
+            <span class="status-icon">⏳</span>
+            <div id="status-message">Processing payment...</div>
+        </div>
+
+        <!-- Payment Actions -->
+        <div class="payment-actions">
+            <button class="btn-payment" onclick="processPayment()" id="pay-btn">
+                Complete Payment
+            </button>
+            <button class="btn-payment secondary" onclick="cancelPayment()">
+                Cancel
+            </button>
+        </div>
+
+        <!-- Success Actions -->
+        <div class="payment-actions" id="success-actions" style="display: none;">
+            <button class="btn-payment" onclick="startConsultation()">
+                Start Consultation
+            </button>
+            <button class="btn-payment secondary" onclick="viewReceipt()">
+                View Receipt
+            </button>
+        </div>
+    </div>
+
+    <script>
+        // Payment Configuration
+        const UPI_ID = 'telemed@upi';
+        const currentUser = JSON.parse(localStorage.getItem('currentUser'));
+
+        let PAYMENT_AMOUNT = 0.00;
+        let selectedMethod = 'upi';
+        let paymentStatus = 'pending';
+        let paymentTimer = null;
+
+        // Initialize Payment Page
+        window.onload = function () {
+            if (!currentUser) {
+                window.location.href = 'index.html';
+                return;
+            }
+
+            initializePaymentPage();
+        };
+
+        function initializePaymentPage() {
+            // Set user information
+            document.getElementById('payment-username').textContent = currentUser.username;
+            document.getElementById('payment-session').textContent = generateSessionId();
+
+            // Set default amount
+            PAYMENT_AMOUNT = 0.00;
+            updateAmountDisplay();
+
+            // Add event listener for amount input
+            document.getElementById('payment-amount').addEventListener('input', updateAmount);
+
+            // Generate QR code placeholder (in real app, this would be a real QR code)
+            generateQRCode();
+        }
+
+        function generateSessionId() {
+            return 'pay_' + Math.random().toString(36).substr(2, 9);
+        }
+
+        function generateQRCode() {
+            // In a real application, this would generate an actual QR code
+            // For demo purposes, we'll simulate it
+            const qrDisplay = document.getElementById('qr-display');
+            qrDisplay.innerHTML = `
+                <div style="font-size: 1.5rem; color: #4f46e5; margin-bottom: 10px;">📱</div>
+                <div style="font-size: 0.8rem; color: #718096;">QR Code Generated</div>
+                <div style="font-size: 0.7rem; color: #a0aec0; margin-top: 5px;">₹${PAYMENT_AMOUNT.toFixed(2)}</div>
+            `;
+        }
+
+        function updateAmount() {
+            const amountInput = document.getElementById('payment-amount');
+            const amount = parseFloat(amountInput.value) || 0;
+
+            if (amount < 0) {
+                amountInput.value = '';
+                PAYMENT_AMOUNT = 0.00;
+            } else {
+                PAYMENT_AMOUNT = amount;
+            }
+
+            updateAmountDisplay();
+            generateQRCode();
+        }
+
+        function updateAmountDisplay() {
+            const displayAmount = document.getElementById('display-amount');
+            const payBtn = document.getElementById('pay-btn');
+
+            displayAmount.textContent = `₹${PAYMENT_AMOUNT.toFixed(2)}`;
+            payBtn.textContent = PAYMENT_AMOUNT > 0 ? `Pay ₹${PAYMENT_AMOUNT.toFixed(2)}` : 'Enter Amount to Pay';
+
+            // Enable/disable pay button based on amount
+            payBtn.disabled = PAYMENT_AMOUNT <= 0;
+        }
+
+        function selectPaymentMethod(method) {
+            selectedMethod = method;
+
+            // Update UI
+            document.querySelectorAll('.payment-method').forEach(method => {
+                method.classList.remove('active');
+            });
+
+            if (method === 'upi') {
+                document.getElementById('method-upi').classList.add('active');
+                document.getElementById('upi-input-section').classList.add('active');
+                document.getElementById('qr-section').classList.remove('active');
+            } else {
+                document.getElementById('method-qr').classList.add('active');
+                document.getElementById('upi-input-section').classList.remove('active');
+                document.getElementById('qr-section').classList.add('active');
+            }
+        }
+
+        function initiateUPIPayment() {
+            const upiId = document.getElementById('upi-id-input').value.trim();
+
+            if (!upiId) {
+                showMessage('Please enter your UPI ID', 'error');
+                return;
+            }
+
+            if (PAYMENT_AMOUNT <= 0) {
+                showMessage('Please enter a valid amount to pay', 'error');
+                return;
+            }
+
+            // Validate UPI ID format
+            const upiRegex = /^[a-zA-Z0-9._-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/;
+            if (!upiRegex.test(upiId)) {
+                showMessage('Please enter a valid UPI ID (e.g., user@upi)', 'error');
+                return;
+            }
+
+            showMessage('Initiating UPI payment...', 'pending');
+
+            // Simulate UPI payment flow
+            simulateUPITransaction(upiId);
+        }
+
+        function processPayment() {
+            if (PAYMENT_AMOUNT <= 0) {
+                showMessage('Please enter a valid amount to pay', 'error');
+                return;
+            }
+
+            if (selectedMethod === 'upi') {
+                initiateUPIPayment();
+            } else {
+                showMessage('Please scan the QR code to complete payment', 'pending');
+                // Simulate QR payment
+                simulateQRPayment();
+            }
+        }
+
+        function simulateUPITransaction(upiId) {
+            const statusEl = document.getElementById('payment-status');
+            const messageEl = document.getElementById('status-message');
+
+            statusEl.className = 'payment-status';
+            statusEl.style.display = 'block';
+            messageEl.innerHTML = `<span class="loading-spinner"></span> Processing UPI payment of ₹${PAYMENT_AMOUNT.toFixed(2)} to ${UPI_ID}...`;
+
+            // Simulate payment processing
+            setTimeout(() => {
+                // 80% chance of success for demo
+                const isSuccess = Math.random() > 0.2;
+
+                if (isSuccess) {
+                    completePayment(`UPI payment of ₹${PAYMENT_AMOUNT.toFixed(2)} successful!`);
+                } else {
+                    showMessage('UPI payment failed. Please try again.', 'error');
+                }
+            }, 3000);
+        }
+
+        function simulateQRPayment() {
+            const statusEl = document.getElementById('payment-status');
+            const messageEl = document.getElementById('status-message');
+
+            statusEl.className = 'payment-status';
+            statusEl.style.display = 'block';
+            messageEl.innerHTML = `<span class="loading-spinner"></span> Waiting for QR payment of ₹${PAYMENT_AMOUNT.toFixed(2)} confirmation...`;
+
+            // Simulate QR payment monitoring
+            paymentTimer = setInterval(() => {
+                // Simulate payment detection
+                if (Math.random() > 0.8) {
+                    clearInterval(paymentTimer);
+                    completePayment(`QR payment of ₹${PAYMENT_AMOUNT.toFixed(2)} successful!`);
+                }
+            }, 2000);
+        }
+
+        function completePayment(message) {
+            showMessage(message, 'success');
+
+            // Show success actions
+            document.getElementById('pay-btn').style.display = 'none';
+            document.getElementById('success-actions').style.display = 'flex';
+
+            // Store payment record
+            savePaymentRecord(message);
+        }
+
+        function showMessage(message, type) {
+            const statusEl = document.getElementById('payment-status');
+            const messageEl = document.getElementById('status-message');
+
+            statusEl.className = `payment-status ${type}`;
+            statusEl.style.display = 'block';
+
+            if (type === 'success') {
+                messageEl.innerHTML = `✅ ${message}`;
+            } else if (type === 'error') {
+                messageEl.innerHTML = `❌ ${message}`;
+            } else {
+                messageEl.innerHTML = message;
+            }
+        }
+
+        function savePaymentRecord(message) {
+            const paymentRecord = {
+                id: generateSessionId(),
+                userId: currentUser.username,
+                amount: PAYMENT_AMOUNT,
+                method: selectedMethod,
+                status: 'completed',
+                timestamp: new Date().toISOString(),
+                message: message
+            };
+
+            // Save to localStorage
+            const payments = JSON.parse(localStorage.getItem('payments') || '[]');
+            payments.push(paymentRecord);
+            localStorage.setItem('payments', JSON.stringify(payments));
+        }
+
+        function startConsultation() {
+            // Redirect to video chat
+            window.location.href = 'video-chat.html';
+        }
+
+        function viewReceipt() {
+            // Generate and display receipt
+            alert(`Payment Receipt\n\nAmount: ₹${PAYMENT_AMOUNT.toFixed(2)}\nMethod: ${selectedMethod.toUpperCase()}\nStatus: Completed\nTime: ${new Date().toLocaleString()}`);
+        }
+
+        function cancelPayment() {
+            if (confirm('Are you sure you want to cancel the payment?')) {
+                window.location.href = 'app.html';
+            }
+        }
+
+        // Handle page visibility for QR payment monitoring
+        document.addEventListener('visibilitychange', () => {
+            if (document.hidden && paymentTimer) {
+                clearInterval(paymentTimer);
+            } else if (!document.hidden && selectedMethod === 'qr' && paymentStatus === 'pending') {
+                simulateQRPayment();
+            }
+        });
+
+        // Handle beforeunload
+        window.addEventListener('beforeunload', () => {
+            if (paymentTimer) {
+                clearInterval(paymentTimer);
+            }
+        });
+    </script>
+</body>
+
+</html>

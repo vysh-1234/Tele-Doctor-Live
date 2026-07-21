@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tele Doctor Live - Test</title>
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 40px 20px;
+            background: #f8fafc;
+            color: #1e293b;
+        }
+
+        .test-card {
+            background: white;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            margin-bottom: 20px;
+        }
+
+        h1 {
+            color: #4f46e5;
+            margin-bottom: 20px;
+        }
+
+        .test-section {
+            margin-bottom: 30px;
+            padding: 20px;
+            background: #f1f5f9;
+            border-radius: 8px;
+        }
+
+        .test-item {
+            background: white;
+            padding: 15px;
+            margin: 10px 0;
+            border-radius: 6px;
+            border-left: 4px solid #4f46e5;
+        }
+
+        .status {
+            display: inline-block;
+            padding: 4px 8px;
+            border-radius: 4px;
+            font-size: 0.8rem;
+            font-weight: bold;
+            margin-left: 10px;
+        }
+
+        .status.pass {
+            background: #dcfce7;
+            color: #166534;
+        }
+
+        .status.fail {
+            background: #fee2e2;
+            color: #991b1b;
+        }
+
+        .btn {
+            background: #4f46e5;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: 600;
+            margin: 5px;
+        }
+
+        .btn:hover {
+            background: #4338ca;
+        }
+
+        .btn.secondary {
+            background: #64748b;
+        }
+
+        .btn.secondary:hover {
+            background: #475569;
+        }
+
+        .demo-video {
+            width: 100%;
+            height: auto;
+            background: #0f172a;
+            border-radius: 8px;
+            margin: 10px 0;
+        }
+
+        .feature-list {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        .feature-item {
+            background: white;
+            padding: 15px;
+            border-radius: 8px;
+            border: 1px solid #e2e8f0;
+        }
+
+        .feature-item h4 {
+            margin: 0 0 10px 0;
+            color: #4f46e5;
+        }
+
+        .feature-item p {
+            margin: 0;
+            color: #64748b;
+            font-size: 0.9rem;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="test-card">
+        <h1>🧪 Tele Doctor Live - Test Suite</h1>
+        <p style="margin-bottom: 30px; color: #64748b;">
+            This page helps you test the video chat functionality. Click the buttons below to verify each component
+            works correctly.
+        </p>
+
+        <!-- Test 1: Camera Access -->
+        <div class="test-section">
+            <h3>1. Camera and Microphone Access Test</h3>
+            <div class="test-item">
+                <strong>Test:</strong> Request camera and microphone permissions<br>
+                <button class="btn" onclick="testCamera()">Test Camera Access</button>
+                <span id="camera-status" class="status">Pending</span>
+                <div style="margin-top: 10px;">
+                    <video id="test-video" class="demo-video" autoplay playsinline style="display: none;"></video>
+                </div>
+            </div>
+        </div>
+
+        <!-- Test 2: WebRTC Support -->
+        <div class="test-section">
+            <h3>2. WebRTC Browser Support</h3>
+            <div class="test-item">
+                <strong>Test:</strong> Check if your browser supports WebRTC<br>
+                <button class="btn" onclick="testWebRTC()">Check WebRTC Support</button>
+                <span id="webrtc-status" class="status">Pending</span>
+            </div>
+        </div>
+
+        <!-- Test 3: Video Chat Integration -->
+        <div class="test-section">
+            <h3>3. Video Chat Integration</h3>
+            <div class="test-item">
+                <strong>Test:</strong> Verify video chat page loads correctly<br>
+                <button class="btn" onclick="testVideoChat()">Test Video Chat Page</button>
+                <button class="btn secondary" onclick="testDashboard()">Test Dashboard</button>
+                <span id="integration-status" class="status">Pending</span>
+            </div>
+        </div>
+
+        <!-- Test 4: Authentication Integration -->
+        <div class="test-section">
+            <h3>4. Authentication Integration</h3>
+            <div class="test-item">
+                <strong>Test:</strong> Check if user authentication works<br>
+                <button class="btn" onclick="testAuth()">Test Authentication</button>
+                <span id="auth-status" class="status">Pending</span>
+                <div style="margin-top: 10px; font-size: 0.9rem; color: #64748b;">
+                    Current User: <span id="current-user">None</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Features Overview -->
+        <div class="test-section">
+            <h3>5. Features Overview</h3>
+            <div class="feature-list">
+                <div class="feature-item">
+                    <h4>📹 Live Video Chat</h4>
+                    <p>Real-time video consultation with doctors using WebRTC technology</p>
+                </div>
+                <div class="feature-item">
+                    <h4>🎤 Audio Controls</h4>
+                    <p>Mute/unmute microphone during consultation</p>
+                </div>
+                <div class="feature-item">
+                    <h4>📹 Video Controls</h4>
+                    <p>Turn camera on/off as needed</p>
+                </div>
+                <div class="feature-item">
+                    <h4>💬 Text Chat</h4>
+                    <p>Send messages during video consultation</p>
+                </div>
+                <div class="feature-item">
+                    <h4>🔒 Secure Connection</h4>
+                    <p>End-to-end encrypted video calls</p>
+                </div>
+                <div class="feature-item">
+                    <h4>📱 Responsive Design</h4>
+                    <p>Works on desktop, tablet, and mobile devices</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Quick Start Guide -->
+        <div class="test-section">
+            <h3>🚀 Quick Start Guide</h3>
+            <div class="test-item">
+                <ol style="margin: 0; padding-left: 20px;">
+                    <li>Click "Test Camera Access" to verify your camera works</li>
+                    <li>Check "WebRTC Support" to ensure browser compatibility</li>
+                    <li>Test the "Video Chat Page" to see the interface</li>
+                    <li>Use the dashboard to start a real consultation</li>
+                </ol>
+                <div style="margin-top: 15px;">
+                    <button class="btn" onclick="window.location.href='index.html'">Go to Login</button>
+                    <button class="btn secondary" onclick="window.location.href='app.html'">Go to Dashboard</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Test Functions
+        async function testCamera() {
+            const status = document.getElementById('camera-status');
+            const video = document.getElementById('test-video');
+
+            try {
+                const stream = await navigator.mediaDevices.getUserMedia({
+                    video: true,
+                    audio: true
+                });
+
+                status.textContent = 'PASS - Camera and microphone accessible';
+                status.className = 'status pass';
+
+                video.srcObject = stream;
+                video.style.display = 'block';
+
+                // Stop stream after 3 seconds
+                setTimeout(() => {
+                    stream.getTracks().forEach(track => track.stop());
+                    video.style.display = 'none';
+                }, 3000);
+
+            } catch (error) {
+                status.textContent = 'FAIL - Camera/microphone not accessible';
+                status.className = 'status fail';
+                console.error('Camera test failed:', error);
+            }
+        }
+
+        

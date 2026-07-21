@@ -1,0 +1,1215 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tele Doctor Live - Video Consultation</title>
+    <link rel="stylesheet" href="styles.css">
+    <style>
+        /* Video Chat Specific Styles */
+        body {
+            margin: 0;
+            padding: 0;
+            background: #0f172a;
+            color: white;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            height: 100vh;
+            overflow: hidden;
+        }
+
+        /* Header */
+        .chat-header {
+            background: rgba(15, 23, 42, 0.9);
+            backdrop-filter: blur(10px);
+            padding: 15px 20px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .chat-title {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .status-indicator {
+            width: 10px;
+            height: 10px;
+            background: #ef4444;
+            border-radius: 50%;
+            box-shadow: 0 0 10px #ef4444;
+            animation: pulse 2s infinite;
+        }
+
+        .status-indicator.connected {
+            background: #22c55e;
+            box-shadow: 0 0 10px #22c55e;
+        }
+
+        @keyframes pulse {
+            0% {
+                box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.7);
+            }
+
+            70% {
+                box-shadow: 0 0 0 10px rgba(239, 68, 68, 0);
+            }
+
+            100% {
+                box-shadow: 0 0 0 0 rgba(239, 68, 68, 0);
+            }
+        }
+
+        /* Video Grid */
+        .video-container {
+            display: grid;
+            grid-template-columns: 3fr 1fr;
+            height: calc(100vh - 70px);
+            gap: 10px;
+            padding: 10px;
+        }
+
+        @media (max-width: 768px) {
+            .video-container {
+                grid-template-columns: 1fr;
+                grid-template-rows: 2fr 1fr;
+                height: calc(100vh - 70px);
+            }
+        }
+
+        .main-video {
+            background: #1e293b;
+            border-radius: 12px;
+            position: relative;
+            overflow: hidden;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        /* Enhanced Video Controls */
+        .video-controls {
+            position: absolute;
+            bottom: 20px;
+            left: 20px;
+            display: flex;
+            gap: 10px;
+            z-index: 20;
+        }
+
+        .video-control-btn {
+            background: rgba(0, 0, 0, 0.7);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            color: white;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 18px;
+            transition: all 0.3s ease;
+            backdrop-filter: blur(5px);
+        }
+
+        .video-control-btn:hover {
+            background: rgba(255, 255, 255, 0.2);
+            transform: scale(1.1);
+        }
+
+        .video-control-btn.active {
+            background: #4f46e5;
+            border-color: #4f46e5;
+        }
+
+        /* Screen Sharing Indicator */
+        .screen-share-indicator {
+            position: absolute;
+            top: 20px;
+            left: 20px;
+            background: #f59e0b;
+            color: white;
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: bold;
+            display: none;
+            z-index: 20;
+            animation: pulse 2s infinite;
+        }
+
+        .screen-share-indicator.active {
+            display: block;
+        }
+
+        .remote-video {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            background: black;
+        }
+
+        .local-video {
+            position: absolute;
+            bottom: 20px;
+            right: 20px;
+            width: 200px;
+            height: 150px;
+            background: #0f172a;
+            border-radius: 8px;
+            border: 2px solid white;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.5);
+            z-index: 10;
+            object-fit: cover;
+        }
+
+        @media (max-width: 768px) {
+            .local-video {
+                position: absolute;
+                bottom: 20px;
+                right: 20px;
+                width: 120px;
+                height: 90px;
+            }
+        }
+
+        .sidebar {
+            background: #1e293b;
+            border-radius: 12px;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+        }
+
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            padding: 15px;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 8px;
+        }
+
+        .avatar {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #4f46e5, #7c3aed);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+            font-weight: bold;
+        }
+
+        .user-details h3 {
+            margin: 0 0 5px 0;
+            font-size: 1.1rem;
+        }
+
+        .user-details p {
+            margin: 0;
+            color: #94a3b8;
+            font-size: 0.9rem;
+        }
+
+        /* Controls */
+        .controls {
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+            margin-top: auto;
+        }
+
+        .control-btn {
+            background: rgba(255, 255, 255, 0.1);
+            border: none;
+            color: white;
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+            transition: all 0.3s ease;
+            backdrop-filter: blur(10px);
+        }
+
+        .control-btn:hover {
+            background: rgba(255, 255, 255, 0.2);
+            transform: scale(1.1);
+        }
+
+        .control-btn.end-call {
+            background: #ef4444;
+        }
+
+        .control-btn.end-call:hover {
+            background: #dc2626;
+            transform: scale(1.1);
+        }
+
+        .control-btn.mute {
+            background: #f59e0b;
+        }
+
+        .control-btn.mute:hover {
+            background: #d97706;
+        }
+
+        .control-btn.mute.active {
+            background: #64748b;
+        }
+
+        /* Connection Status */
+        .connection-status {
+            text-align: center;
+            padding: 20px;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 8px;
+            margin-bottom: 20px;
+        }
+
+        .status-text {
+            font-size: 0.9rem;
+            color: #94a3b8;
+            margin-bottom: 10px;
+        }
+
+        .connecting-spinner {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 3px solid rgba(255, 255, 255, 0.3);
+            border-radius: 50%;
+            border-top-color: #fff;
+            animation: spin 1s ease-in-out infinite;
+        }
+
+        @keyframes spin {
+            to {
+                transform: rotate(360deg);
+            }
+        }
+
+        /* Loading Overlay */
+        .loading-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(15, 23, 42, 0.9);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+            transition: opacity 0.5s ease;
+        }
+
+        .loading-overlay.hidden {
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        .loading-spinner {
+            width: 50px;
+            height: 50px;
+            border: 4px solid rgba(255, 255, 255, 0.3);
+            border-radius: 50%;
+            border-top-color: #fff;
+            animation: spin 1s ease-in-out infinite;
+            margin-bottom: 20px;
+        }
+
+        .loading-text {
+            font-size: 1.2rem;
+            color: white;
+        }
+
+        /* Chat Messages */
+        .chat-section {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 8px;
+            padding: 15px;
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .chat-messages {
+            flex: 1;
+            overflow-y: auto;
+            padding: 10px;
+            background: rgba(0, 0, 0, 0.2);
+            border-radius: 6px;
+        }
+
+        .message {
+            margin-bottom: 10px;
+            padding: 8px 12px;
+            border-radius: 12px;
+            max-width: 70%;
+        }
+
+        .message.own {
+            background: #4f46e5;
+            margin-left: auto;
+            color: white;
+        }
+
+        .message.other {
+            background: #334155;
+            color: white;
+        }
+
+        .chat-input {
+            display: flex;
+            gap: 10px;
+        }
+
+        .chat-input input {
+            flex: 1;
+            padding: 10px;
+            border: none;
+            border-radius: 20px;
+            background: rgba(255, 255, 255, 0.1);
+            color: white;
+            outline: none;
+        }
+
+        .chat-input button {
+            background: #4f46e5;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 20px;
+            cursor: pointer;
+        }
+
+        /* Permission Modal */
+        .permission-modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(15, 23, 42, 0.9);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            z-index: 2000;
+            padding: 20px;
+        }
+
+        .permission-card {
+            background: white;
+            color: #1e293b;
+            padding: 40px;
+            border-radius: 16px;
+            text-align: center;
+            max-width: 500px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.5);
+        }
+
+        .permission-icon {
+            font-size: 4rem;
+            margin-bottom: 20px;
+        }
+
+        .permission-btn {
+            background: #4f46e5;
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            border-radius: 8px;
+            font-size: 1.1rem;
+            cursor: pointer;
+            transition: background 0.3s ease;
+        }
+
+        .permission-btn:hover {
+            background: #4338ca;
+        }
+    </style>
+</head>
+
+<body>
+    <!-- Permission Modal -->
+    <div id="permission-modal" class="permission-modal">
+        <div class="permission-card">
+            <div class="permission-icon">📹</div>
+            <h2>Camera and Microphone Access Required</h2>
+            <p style="margin-bottom: 30px; color: #64748b;">
+                To start your video consultation, we need access to your camera and microphone.
+                Please click the button below to grant permission.
+            </p>
+            <button class="permission-btn" onclick="requestPermissions()">Grant Permission</button>
+        </div>
+    </div>
+
+    <!-- Loading Overlay -->
+    <div id="loading-overlay" class="loading-overlay">
+        <div class="loading-spinner"></div>
+        <div class="loading-text">Connecting to doctor...</div>
+    </div>
+
+    <!-- Header -->
+    <div class="chat-header">
+        <div class="chat-title">
+            <div class="status-indicator" id="connection-status"></div>
+            <div>
+                <h2 style="margin: 0; font-size: 1.2rem;">Video Consultation</h2>
+                <p style="margin: 0; font-size: 0.8rem; color: #94a3b8;" id="status-text">Connecting...</p>
+            </div>
+        </div>
+        <div>
+            <span style="color: #94a3b8; font-size: 0.9rem;">Session ID: <span id="session-id">-</span></span>
+        </div>
+    </div>
+
+    <!-- Video Grid -->
+    <div class="video-container">
+        <!-- Main Video (Doctor) -->
+        <div class="main-video">
+            <video id="remote-video" class="remote-video" autoplay playsinline></video>
+            <video id="local-video" class="local-video" autoplay playsinline muted></video>
+
+            <!-- Enhanced Video Controls -->
+            <div class="video-controls">
+                <button class="video-control-btn" id="screen-share-btn" onclick="toggleScreenShare()"
+                    title="Share Screen">🖥️</button>
+                <button class="video-control-btn" id="quality-btn" onclick="toggleVideoQuality()"
+                    title="Video Quality">⚙️</button>
+                <button class="video-control-btn" id="record-btn" onclick="toggleRecording()"
+                    title="Record Session">⏺️</button>
+            </div>
+
+            <!-- Screen Sharing Indicator -->
+            <div class="screen-share-indicator" id="screen-share-indicator">
+                🖥️ SCREEN SHARING ACTIVE
+            </div>
+        </div>
+
+        <!-- Sidebar -->
+        <div class="sidebar">
+            <!-- User Info -->
+            <div class="user-info">
+                <div class="avatar" id="user-avatar">U</div>
+                <div class="user-details">
+                    <h3 id="user-name">Patient</h3>
+                    <p id="user-role">Patient</p>
+                </div>
+            </div>
+
+            <!-- Connection Status -->
+            <div class="connection-status">
+                <div class="status-text">Connection Status</div>
+                <div id="connection-details">Waiting for connection...</div>
+            </div>
+
+            <!-- Chat Section -->
+            <div class="chat-section">
+                <h4 style="margin: 0 0 10px 0; font-size: 0.9rem;">Chat</h4>
+                <div class="chat-messages" id="chat-messages"></div>
+                <div class="chat-input">
+                    <input type="text" id="message-input" placeholder="Type a message..."
+                        onkeypress="handleKeyPress(event)">
+                    <button onclick="sendMessage()">Send</button>
+                </div>
+            </div>
+
+            <!-- Controls -->
+            <div class="controls">
+                <button class="control-btn mute" id="mute-btn" onclick="toggleMute()" title="Mute/Unmute">🎤</button>
+                <button class="control-btn" id="video-btn" onclick="toggleVideo()"
+                    title="Turn Camera On/Off">📹</button>
+                <button class="control-btn end-call" onclick="endCall()" title="End Call">📞</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // WebRTC Configuration
+        const configuration = {
+            iceServers: [
+                { urls: 'stun:stun.l.google.com:19302' },
+                { urls: 'stun:stun1.l.google.com:19302' },
+                { urls: 'stun:stun2.l.google.com:19302' }
+            ]
+        };
+
+        // Global Variables
+        let localStream;
+        let remoteStream;
+        let peerConnection;
+        let isMuted = false;
+        let isVideoEnabled = true;
+        let currentUser = null;
+        let sessionId = '';
+
+        // DOM Elements
+        const localVideo = document.getElementById('local-video');
+        const remoteVideo = document.getElementById('remote-video');
+        const permissionModal = document.getElementById('permission-modal');
+        const loadingOverlay = document.getElementById('loading-overlay');
+        const connectionStatus = document.getElementById('connection-status');
+        const statusText = document.getElementById('status-text');
+        const connectionDetails = document.getElementById('connection-details');
+        const sessionIdEl = document.getElementById('session-id');
+        const userAvatar = document.getElementById('user-avatar');
+        const userName = document.getElementById('user-name');
+        const userRole = document.getElementById('user-role');
+        const muteBtn = document.getElementById('mute-btn');
+        const videoBtn = document.getElementById('video-btn');
+        const chatMessages = document.getElementById('chat-messages');
+        const messageInput = document.getElementById('message-input');
+
+        // Initialize
+        window.onload = function () {
+            // Check if user is logged in
+            const savedUser = localStorage.getItem('currentUser');
+            if (!savedUser) {
+                window.location.href = 'index.html';
+                return;
+            }
+
+            currentUser = JSON.parse(savedUser);
+            initializeUserInterface();
+            generateSessionId();
+
+            // Request permissions
+            requestPermissions();
+        };
+
+        function initializeUserInterface() {
+            // Set user info
+            const initials = currentUser.username.charAt(0).toUpperCase();
+            userAvatar.textContent = initials;
+            userName.textContent = currentUser.username;
+            userRole.textContent = 'Patient';
+
+            // Add welcome message
+            addChatMessage('system', 'Welcome to your video consultation. Please wait while we connect you with a doctor.');
+        }
+
+        function generateSessionId() {
+            sessionId = 'session_' + Math.random().toString(36).substr(2, 9);
+            sessionIdEl.textContent = sessionId;
+        }
+
+        async function requestPermissions() {
+            try {
+                // Request camera and microphone permissions
+                localStream = await navigator.mediaDevices.getUserMedia({
+                    video: {
+                        width: { ideal: 1280, max: 1920 },
+                        height: { ideal: 720, max: 1080 },
+                        frameRate: { ideal: 30, max: 60 }
+                    },
+                    audio: {
+                        echoCancellation: true,
+                        noiseSuppression: true,
+                        autoGainControl: true
+                    }
+                });
+
+                // Hide permission modal
+                permissionModal.style.display = 'none';
+
+                // Show loading overlay
+                loadingOverlay.style.opacity = '1';
+
+                // Set local video source
+                localVideo.srcObject = localStream;
+                localVideo.play().catch(error => {
+                    console.error('Error playing local video:', error);
+                });
+
+                // Start WebRTC connection
+                startWebRTC();
+
+            } catch (error) {
+                console.error('Permission denied:', error);
+                handlePermissionError(error);
+            }
+        }
+
+        function startWebRTC() {
+            // Create peer connection with enhanced configuration
+            peerConnection = new RTCPeerConnection(configuration);
+
+            // Add local stream to peer connection
+            localStream.getTracks().forEach(track => {
+                peerConnection.addTrack(track, localStream);
+            });
+
+            // Handle remote stream
+            peerConnection.ontrack = (event) => {
+                remoteStream = event.streams[0];
+                remoteVideo.srcObject = remoteStream;
+
+                // Hide loading overlay
+                setTimeout(() => {
+                    loadingOverlay.classList.add('hidden');
+                    updateConnectionStatus('connected');
+                }, 1000);
+            };
+
+            // Handle ICE candidates
+            peerConnection.onicecandidate = (event) => {
+                if (event.candidate) {
+                    console.log('ICE Candidate:', event.candidate);
+                }
+            };
+
+            // Handle connection state changes
+            peerConnection.onconnectionstatechange = () => {
+                console.log('Connection state:', peerConnection.connectionState);
+                updateConnectionStatus(peerConnection.connectionState);
+            };
+
+            // Create offer (for patient)
+            createOffer();
+        }
+
+        async function createOffer() {
+            try {
+                const offer = await peerConnection.createOffer();
+                await peerConnection.setLocalDescription(offer);
+
+                // In a real application, you would send this offer to the doctor via a signaling server
+                console.log('Offer created:', offer);
+
+                // For demo purposes, we'll simulate the doctor's response
+                simulateDoctorResponse(offer);
+
+            } catch (error) {
+                console.error('Error creating offer:', error);
+            }
+        }
+
+        function simulateDoctorResponse(offer) {
+            // Simulate doctor receiving offer and sending answer
+            setTimeout(async () => {
+                try {
+                    // Create a mock answer (in real app, this comes from doctor)
+                    const answer = await peerConnection.createAnswer();
+                    await peerConnection.setLocalDescription(answer);
+
+                    // Simulate ICE candidates
+                    simulateIceCandidates();
+
+                } catch (error) {
+                    console.error('Error creating answer:', error);
+                }
+            }, 2000);
+        }
+
+        function simulateIceCandidates() {
+            // Simulate ICE candidates for demo
+            setTimeout(() => {
+                connectionDetails.textContent = 'Connected to doctor';
+                statusText.textContent = 'Connected';
+            }, 1000);
+        }
+
+        function updateConnectionStatus(state) {
+            switch (state) {
+                case 'connected':
+                    connectionStatus.classList.add('connected');
+                    connectionStatus.style.background = '#22c55e';
+                    statusText.textContent = 'Connected';
+                    connectionDetails.textContent = 'Video consultation active';
+                    showConnectionQuality();
+                    break;
+                case 'connecting':
+                    connectionStatus.style.background = '#f59e0b';
+                    statusText.textContent = 'Connecting...';
+                    connectionDetails.textContent = 'Establishing connection';
+                    break;
+                case 'disconnected':
+                case 'failed':
+                    connectionStatus.style.background = '#ef4444';
+                    statusText.textContent = 'Disconnected';
+                    connectionDetails.textContent = 'Connection lost';
+                    handleConnectionFailure();
+                    break;
+                default:
+                    connectionStatus.style.background = '#ef4444';
+                    statusText.textContent = 'Waiting...';
+                    connectionDetails.textContent = 'Waiting for connection';
+            }
+        }
+
+        // Control Functions
+        function toggleMute() {
+            isMuted = !isMuted;
+            localStream.getAudioTracks().forEach(track => {
+                track.enabled = !isMuted;
+            });
+
+            muteBtn.classList.toggle('active', isMuted);
+            muteBtn.textContent = isMuted ? '🔇' : '🎤';
+        }
+
+        function toggleVideo() {
+            isVideoEnabled = !isVideoEnabled;
+            localStream.getVideoTracks().forEach(track => {
+                track.enabled = isVideoEnabled;
+
+                // Update video quality based on enabled state
+                if (isVideoEnabled) {
+                    configureVideoTrackQuality(track);
+                }
+            });
+
+            videoBtn.textContent = isVideoEnabled ? '📹' : '📷';
+            videoBtn.style.background = isVideoEnabled ? 'rgba(255, 255, 255, 0.1)' : '#64748b';
+        }
+
+        function endCall() {
+            if (confirm('Are you sure you want to end the consultation?')) {
+                // Enhanced cleanup
+                cleanupConnection();
+
+                // Stop all media tracks
+                if (localStream) {
+                    localStream.getTracks().forEach(track => {
+                        track.stop();
+                        track.onended = null;
+                    });
+                }
+
+                // Clear video elements
+                localVideo.srcObject = null;
+                remoteVideo.srcObject = null;
+
+                // Redirect to dashboard
+                window.location.href = 'app.html';
+            }
+        }
+
+        // Chat Functions
+        function addChatMessage(type, message) {
+            const messageEl = document.createElement('div');
+            messageEl.className = `message ${type === 'own' ? 'own' : 'other'}`;
+            messageEl.textContent = message;
+            chatMessages.appendChild(messageEl);
+            chatMessages.scrollTop = chatMessages.scrollHeight;
+        }
+
+        function sendMessage() {
+            const message = messageInput.value.trim();
+            if (message) {
+                addChatMessage('own', message);
+                messageInput.value = '';
+
+                // In a real application, send message via WebSocket or other real-time protocol
+                console.log('Message sent:', message);
+            }
+        }
+
+        function handleKeyPress(event) {
+            if (event.key === 'Enter') {
+                sendMessage();
+            }
+        }
+
+        // Handle page visibility changes
+        document.addEventListener('visibilitychange', () => {
+            if (document.hidden) {
+                console.log('Page hidden');
+            } else {
+                console.log('Page visible');
+            }
+        });
+
+        // Handle beforeunload
+        window.addEventListener('beforeunload', () => {
+            if (peerConnection) {
+                peerConnection.close();
+            }
+        });
+
+        // Advanced Video Consultation Features
+
+        // Screen Sharing Functionality
+        let screenStream = null;
+        let originalStream = null;
+        let isScreenSharing = false;
+
+        async function toggleScreenShare() {
+            const screenShareBtn = document.getElementById('screen-share-btn');
+            const screenShareIndicator = document.getElementById('screen-share-indicator');
+
+            try {
+                if (!isScreenSharing) {
+                    // Start screen sharing
+                    screenStream = await navigator.mediaDevices.getDisplayMedia({
+                        video: true,
+                        audio: false
+                    });
+
+                    // Store original stream
+                    originalStream = localStream;
+
+                    // Replace video track in peer connection
+                    const videoTrack = screenStream.getVideoTracks()[0];
+                    const sender = peerConnection.getSenders().find(s => s.track.kind === 'video');
+                    if (sender) {
+                        sender.replaceTrack(videoTrack);
+                    }
+
+                    // Update local video source
+                    localVideo.srcObject = screenStream;
+
+                    // Update UI
+                    isScreenSharing = true;
+                    screenShareBtn.classList.add('active');
+                    screenShareIndicator.classList.add('active');
+                    screenShareBtn.textContent = '⏹️';
+
+                    // Handle screen share end
+                    videoTrack.onended = () => {
+                        stopScreenShare();
+                    };
+
+                    addChatMessage('system', 'Screen sharing started');
+
+                } else {
+                    // Stop screen sharing
+                    stopScreenShare();
+                }
+            } catch (error) {
+                console.error('Screen sharing failed:', error);
+                addChatMessage('system', 'Screen sharing failed. Please try again.');
+            }
+        }
+
+        function stopScreenShare() {
+            if (screenStream) {
+                screenStream.getTracks().forEach(track => track.stop());
+                screenStream = null;
+            }
+
+            // Restore original stream
+            if (originalStream) {
+                const videoTrack = originalStream.getVideoTracks()[0];
+                const sender = peerConnection.getSenders().find(s => s.track.kind === 'video');
+                if (sender) {
+                    sender.replaceTrack(videoTrack);
+                }
+                localVideo.srcObject = originalStream;
+            }
+
+            // Update UI
+            isScreenSharing = false;
+            const screenShareBtn = document.getElementById('screen-share-btn');
+            const screenShareIndicator = document.getElementById('screen-share-indicator');
+            screenShareBtn.classList.remove('active');
+            screenShareIndicator.classList.remove('active');
+            screenShareBtn.textContent = '🖥️';
+
+            addChatMessage('system', 'Screen sharing stopped');
+        }
+
+        // Video Quality Control
+        let currentQuality = 'high';
+
+        function toggleVideoQuality() {
+            const qualityBtn = document.getElementById('quality-btn');
+
+            if (currentQuality === 'high') {
+                currentQuality = 'medium';
+                qualityBtn.textContent = '⚙️';
+                qualityBtn.style.background = '#f59e0b';
+            } else if (currentQuality === 'medium') {
+                currentQuality = 'low';
+                qualityBtn.textContent = '⚙️';
+                qualityBtn.style.background = '#ef4444';
+            } else {
+                currentQuality = 'high';
+                qualityBtn.textContent = '⚙️';
+                qualityBtn.style.background = '#4f46e5';
+            }
+
+            // Apply quality constraints
+            applyVideoQuality(currentQuality);
+            addChatMessage('system', `Video quality set to: ${currentQuality}`);
+        }
+
+        function applyVideoQuality(quality) {
+            const constraints = {
+                width: { ideal: 1280, max: 1920 },
+                height: { ideal: 720, max: 1080 },
+                frameRate: { ideal: 30, max: 60 }
+            };
+
+            if (quality === 'medium') {
+                constraints.width = { ideal: 960, max: 1280 };
+                constraints.height = { ideal: 540, max: 720 };
+                constraints.frameRate = { ideal: 20, max: 30 };
+            } else if (quality === 'low') {
+                constraints.width = { ideal: 640, max: 960 };
+                constraints.height = { ideal: 360, max: 540 };
+                constraints.frameRate = { ideal: 15, max: 20 };
+            }
+
+            // Apply constraints to all video tracks
+            if (localStream) {
+                localStream.getVideoTracks().forEach(track => {
+                    if (track.applyConstraints) {
+                        track.applyConstraints(constraints).catch(error => {
+                            console.warn('Could not apply video quality constraints:', error);
+                        });
+                    }
+                });
+            }
+        }
+
+        // Session Recording (Client-side only for demo)
+        let mediaRecorder;
+        let recordedChunks = [];
+        let isRecording = false;
+
+        function toggleRecording() {
+            const recordBtn = document.getElementById('record-btn');
+
+            if (!isRecording) {
+                // Start recording
+                try {
+                    const stream = new MediaStream([
+                        ...localStream.getVideoTracks(),
+                        ...localStream.getAudioTracks()
+                    ]);
+
+                    mediaRecorder = new MediaRecorder(stream);
+                    recordedChunks = [];
+
+                    mediaRecorder.ondataavailable = (event) => {
+                        if (event.data.size > 0) {
+                            recordedChunks.push(event.data);
+                        }
+                    };
+
+                    mediaRecorder.onstop = () => {
+                        // Create download link for recorded session
+                        const blob = new Blob(recordedChunks, { type: 'video/webm' });
+                        const url = URL.createObjectURL(blob);
+                        const a = document.createElement('a');
+                        a.href = url;
+                        a.download = `consultation_${new Date().toISOString().slice(0, 19).replace(/:/g, '-')}.webm`;
+                        a.click();
+                        URL.revokeObjectURL(url);
+
+                        addChatMessage('system', 'Session recording saved');
+                    };
+
+                    mediaRecorder.start();
+                    isRecording = true;
+                    recordBtn.classList.add('active');
+                    recordBtn.textContent = '⏹️';
+
+                    addChatMessage('system', 'Session recording started');
+
+                } catch (error) {
+                    console.error('Recording failed:', error);
+                    addChatMessage('system', 'Recording failed. Your browser may not support recording.');
+                }
+            } else {
+                // Stop recording
+                if (mediaRecorder && mediaRecorder.state !== 'inactive') {
+                    mediaRecorder.stop();
+                }
+                isRecording = false;
+                recordBtn.classList.remove('active');
+                recordBtn.textContent = '⏺️';
+
+                addChatMessage('system', 'Session recording stopped');
+            }
+        }
+
+        // Enhanced connection monitoring
+        function monitorConnectionQuality() {
+            if (peerConnection && peerConnection.connectionState === 'connected') {
+                // Get connection stats
+                peerConnection.getStats(null).then(stats => {
+                    let videoStats;
+                    let audioStats;
+
+                    stats.forEach(report => {
+                        if (report.type === 'inbound-rtp') {
+                            if (report.kind === 'video') {
+                                videoStats = report;
+                            } else if (report.kind === 'audio') {
+                                audioStats = report;
+                            }
+                        }
+                    });
+
+                    // Update connection status with quality info
+                    if (videoStats) {
+                        const quality = videoStats.framesPerSecond || 0;
+                        if (quality < 10) {
+                            connectionDetails.textContent = 'Poor connection quality - Low FPS';
+                        } else if (quality < 20) {
+                            connectionDetails.textContent = 'Medium connection quality';
+                        } else {
+                            connectionDetails.textContent = 'High quality connection';
+                        }
+                    }
+                });
+            }
+        }
+
+        // Start connection monitoring
+        setInterval(monitorConnectionQuality, 5000);
+
+        // AI Response Generator for Medical Consultation
+        function getAIResponse(message) {
+            const msg = message.toLowerCase();
+
+            // Medical emergency responses
+            if (msg.includes('emergency') || msg.includes('heart attack') || msg.includes('stroke') || msg.includes('chest pain')) {
+                return "🚨 EMERGENCY ALERT: If you're experiencing chest pain, difficulty breathing, or signs of a stroke, please call emergency services immediately (911 or your local emergency number). This is a medical emergency and requires immediate professional attention.";
+            }
+
+            // Symptom analysis responses
+            if (msg.includes('fever') || msg.includes('temperature') || msg.includes('hot')) {
+                return "🌡️ Fever Analysis:\n\nBased on your symptoms, here are some general guidelines:\n\n• Monitor your temperature regularly\n• Stay hydrated with plenty of fluids\n• Rest is important for recovery\n• Use fever-reducing medication if needed\n\n⚠️ Seek medical attention if:\n• Fever exceeds 103°F (39.4°C)\n• Fever lasts more than 3 days\n• You experience severe symptoms\n• You have difficulty breathing";
+            }
+
+            if (msg.includes('headache') || msg.includes('head pain')) {
+                return "🤕 Headache Analysis:\n\nCommon causes of headaches include:\n\n• Dehydration - Drink plenty of water\n• Stress or tension - Try relaxation techniques\n• Eye strain - Take breaks from screens\n• Lack of sleep - Ensure adequate rest\n\n💡 Relief suggestions:\n• Apply a cold compress\n• Rest in a quiet, dark room\n• Stay hydrated\n• Consider over-the-counter pain relief\n\n⚠️ Consult a doctor if:\n• Headache is severe or sudden\n• Accompanied by vision changes\n• Persistent for more than 2-3 days";
+            }
+
+            if (msg.includes('cough') || msg.includes('cold') || msg.includes('flu')) {
+                return "🤧 Cold/Flu Analysis:\n\nSymptoms suggest a viral infection. Here's what you can do:\n\n• Rest and stay hydrated\n• Use a humidifier if air is dry\n• Gargle with warm salt water for sore throat\n• Consider over-the-counter remedies\n• Monitor for worsening symptoms\n\n💡 Home care tips:\n• Warm fluids can soothe throat\n• Honey can help with cough\n• Steam inhalation may relieve congestion\n\n⚠️ Seek medical care if:\n• High fever persists\n• Difficulty breathing\n• Symptoms worsen after 5-7 days";
+            }
+
+            // Medication and treatment responses
+            if (msg.includes('medication') || msg.includes('medicine') || msg.includes('drug')) {
+                return "💊 Medication Guidance:\n\n⚠️ Important: I cannot prescribe medication or provide specific medical advice.\n\nFor medication concerns:\n\n• Always follow your doctor's instructions\n• Check for potential drug interactions\n• Report any side effects to your healthcare provider\n• Never self-medicate for serious conditions\n\n💡 General tips:\n• Take medications with food if they upset your stomach\n• Complete full courses of antibiotics\n• Store medications properly\n• Keep a list of all medications you're taking\n\nPlease consult your doctor or pharmacist for specific medication questions.";
+            }
+
+            // Appointment and consultation responses
+            if (msg.includes('appointment') || msg.includes('doctor') || msg.includes('consultation')) {
+                return "🏥 Medical Consultation:\n\nFor medical appointments and consultations:\n\n• Describe your symptoms clearly to your doctor\n• Bring a list of current medications\n• Mention any allergies or medical history\n• Ask questions about your treatment plan\n• Follow up as recommended\n\n💡 Before your appointment:\n• Write down your symptoms and when they started\n• Note any factors that make symptoms better or worse\n• Prepare questions you want to ask\n• Bring your insurance information\n\nYour doctor is the best resource for personalized medical advice and treatment plans.";
+            }
+
+            // General health advice
+            if (msg.includes('healthy') || msg.includes('health') || msg.includes('wellness')) {
+                return "💚 General Health Tips:\n\nMaintain good health with these practices:\n\n• Balanced diet with fruits, vegetables, and whole grains\n• Regular exercise (30 minutes most days)\n• Adequate sleep (7-9 hours per night)\n• Stay hydrated (8 glasses of water daily)\n• Manage stress through relaxation techniques\n• Regular medical check-ups\n• Avoid smoking and limit alcohol\n\n💡 Daily habits:\n• Wash hands frequently\n• Practice good hygiene\n• Maintain a healthy weight\n• Monitor your blood pressure and cholesterol\n• Get recommended vaccinations";
+            }
+
+            // Video call specific responses
+            if (msg.includes('video') || msg.includes('call') || msg.includes('connection')) {
+                return "📹 Video Consultation Tips:\n\nFor the best video consultation experience:\n\n• Ensure good lighting on your face\n• Find a quiet, private location\n• Test your internet connection\n• Have your medications list ready\n• Keep a pen and paper nearby\n• Position camera at eye level\n• Check audio quality\n\n💡 During the call:\n• Be clear about your symptoms\n• Ask questions if you don't understand\n• Take notes on important information\n• Confirm next steps before ending\n\nIf connection issues occur, try:\n• Moving closer to your router\n• Closing other applications\n• Using a wired connection if possible";
+            }
+
+            // Test results and reports
+            if (msg.includes('test') || msg.includes('report') || msg.includes('results') || msg.includes('lab')) {
+                return "📊 Medical Test Results:\n\nUnderstanding your test results:\n\n• Always discuss results with your healthcare provider\n• Don't self-diagnose based on numbers alone\n• Consider results in context of your overall health\n• Ask your doctor about any abnormal values\n• Understand what the tests measure\n\n💡 Questions to ask your doctor:\n• What do these results mean for my health?\n• Are any values outside normal ranges?\n• Do I need additional tests?\n• What are the next steps?\n• How will this affect my treatment plan?\n\nRemember: Test results are just one part of your health picture. Your doctor will consider them along with your symptoms, medical history, and physical examination.";
+            }
+
+            // Follow-up and monitoring
+            if (msg.includes('follow') || msg.includes('monitor') || msg.includes('check') || msg.includes('track')) {
+                return "📈 Health Monitoring:\n\nTrack your health effectively:\n\n• Keep a symptom diary\n• Monitor vital signs regularly\n• Note any changes in your condition\n• Track medication effectiveness\n• Record any side effects\n• Take photos of symptoms if helpful\n• Use health apps to organize information\n\n💡 What to monitor:\n• Temperature, blood pressure, heart rate\n• Pain levels and locations\n• Sleep patterns\n• Energy levels\n• Medication side effects\n• Symptom triggers\n\nShare this information with your healthcare provider for better care coordination.";
+            }
+
+            // General responses
+            if (msg.includes('hello') || msg.includes('hi') || msg.includes('hey')) {
+                return "👋 Hello! I'm your AI Health Assistant for this video consultation.\n\nI can help you with:\n• Symptom analysis and general guidance\n• Understanding medical information\n• Preparing for your consultation\n• Health monitoring tips\n• General wellness advice\n\n⚠️ Remember: I provide general information only. For specific medical advice, diagnosis, or treatment, please consult with your healthcare provider during this video consultation.";
+            }
+
+            if (msg.includes('thank')) {
+                return "You're welcome! 😊\n\nIf you have any more questions during your consultation, feel free to ask. Your doctor is here to help you with personalized medical advice and treatment recommendations.\n\n💡 Tip: Don't hesitate to ask your doctor any questions you have about your health, treatment options, or concerns. Open communication leads to better care!";
+            }
+
+            if (msg.includes('bye') || msg.includes('goodbye') || msg.includes('end')) {
+                return "Goodbye! 👋\n\nThank you for using our video consultation service. Remember:\n\n• Follow your doctor's recommendations\n• Take medications as prescribed\n• Attend follow-up appointments\n• Monitor your symptoms\n• Contact your healthcare provider if symptoms worsen\n\nWishing you good health! If you need medical attention in the future, don't hesitate to schedule another consultation.";
+            }
+
+            // Default response
+            return "I understand you're asking about that. Let me provide some general information:\n\nFor medical concerns, it's always best to consult with your healthcare provider during this video consultation. They can provide:\n\n• Personalized diagnosis and treatment\n• Specific medical advice for your condition\n• Prescription medications if needed\n• Follow-up care recommendations\n\n💡 In the meantime:\n• Monitor your symptoms\n• Stay hydrated and rest\n• Follow any existing treatment plans\n• Keep track of any changes\n\nYour doctor is here to help you with professional medical guidance tailored to your specific needs.";
+        }
+
+        // Missing function definitions
+        function cleanupConnection() {
+            if (peerConnection) {
+                try {
+                    peerConnection.close();
+                } catch (error) {
+                    console.error('Error closing peer connection:', error);
+                }
+            }
+        }
+
+        function configureVideoTrackQuality(track) {
+            if (track && track.applyConstraints) {
+                const constraints = {
+                    width: { ideal: 1280, max: 1920 },
+                    height: { ideal: 720, max: 1080 },
+                    frameRate: { ideal: 30, max: 60 }
+                };
+
+                track.applyConstraints(constraints).catch(error => {
+                    console.warn('Could not apply video constraints:', error);
+                });
+            }
+        }
+
+        function handlePermissionError(error) {
+            let errorMessage = 'Unable to access camera and microphone.';
+
+            if (error.name === 'NotAllowedError') {
+                errorMessage = 'Camera and microphone access was denied. Please allow access in your browser settings.';
+            } else if (error.name === 'NotFoundError') {
+                errorMessage = 'No camera or microphone found on this device.';
+            } else if (error.name === 'NotReadableError') {
+                errorMessage = 'Camera or microphone is already in use by another application.';
+            }
+
+            // Show error message in the permission modal
+            const modalContent = permissionModal.querySelector('.permission-card');
+            modalContent.innerHTML = `
+                <div class="permission-icon">⚠️</div>
+                <h2>Permission Error</h2>
+                <p style="margin-bottom: 30px; color: #64748b;">${errorMessage}</p>
+                <button class="permission-btn" onclick="requestPermissions()">Try Again</button>
+            `;
+        }
+
+        function showConnectionQuality() {
+            connectionDetails.textContent = 'High quality connection established';
+        }
+
+        function handleConnectionFailure() {
+            connectionDetails.textContent = 'Connection failed. Please try again.';
+            setTimeout(() => {
+                if (peerConnection && peerConnection.connectionState !== 'connected') {
+                    // Attempt to reconnect
+                    startWebRTC();
+                }
+            }, 3000);
+        }
+    </script>
+</body>
+
+</html>
